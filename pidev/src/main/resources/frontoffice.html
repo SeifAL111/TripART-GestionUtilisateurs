@@ -1,0 +1,3266 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FrontOffice Hébergements Premium</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        :root {
+            --teal: #0d9488;
+            --teal-light: #14b8a6;
+            --teal-dark: #0f766e;
+            --cyan: #06b6d4;
+            --sky: #38bdf8;
+            --bg: #f0fdfa;
+            --surface: #ffffff;
+            --surface2: #f8fffe;
+            --border: #ccfbf1;
+            --text: #134e4a;
+            --text2: #0f766e;
+            --muted: #5eead4;
+            --dark: #042f2e;
+            --gold: #f59e0b;
+            --red: #f43f5e;
+            --green: #10b981;
+            --shadow: 0 4px 24px rgba(13,148,136,0.10);
+            --shadow-lg: 0 8px 48px rgba(13,148,136,0.16);
+            --radius: 16px;
+            --radius-sm: 10px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; }
+
+        html { scroll-padding-top: 80px; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ============================
+           SCROLLBAR
+        ============================ */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--border); }
+        ::-webkit-scrollbar-thumb { background: var(--teal); border-radius: 3px; }
+
+        /* ============================
+           NAV
+        ============================ */
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 40px;
+            height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 20px rgba(13,148,136,0.07);
+        }
+        .nav-logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--teal-dark), var(--cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.3px;
+        }
+        .nav-logo span { font-weight: 400; }
+        .nav-links { display: flex; gap: 6px; align-items: center; }
+        .nav-links a {
+            font-size: 13.5px;
+            font-weight: 500;
+            color: var(--text2);
+            text-decoration: none;
+            padding: 7px 16px;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        .nav-links a:hover, .nav-links a.active {
+            background: linear-gradient(135deg, rgba(13,148,136,0.1), rgba(6,182,212,0.1));
+            color: var(--teal-dark);
+        }
+        .nav-actions { display: flex; gap: 10px; align-items: center; }
+        .btn-voice-nav {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            border: 2px solid var(--teal-light);
+            background: white;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; font-size: 16px;
+            transition: all 0.2s;
+            color: var(--teal);
+        }
+        .btn-voice-nav:hover { background: var(--teal); color: white; transform: scale(1.05); }
+        .btn-voice-nav.listening { background: var(--red); border-color: var(--red); color: white; animation: pulse-btn 1s infinite; }
+        @keyframes pulse-btn { 0%,100%{box-shadow:0 0 0 0 rgba(244,63,94,0.4)} 50%{box-shadow:0 0 0 10px rgba(244,63,94,0)} }
+
+        /* ============================
+           HERO
+        ============================ */
+        .hero {
+            background: linear-gradient(135deg, #042f2e 0%, #065f46 40%, #0d9488 70%, #06b6d4 100%);
+            padding: 80px 40px;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -40%;
+            right: -10%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(6,182,212,0.15) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: -20%;
+            left: -5%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(245,158,11,0.08) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        .hero-inner { max-width: 1200px; margin: 0 auto; position: relative; z-index: 1; }
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(32px, 4vw, 52px);
+            color: white;
+            line-height: 1.15;
+            margin-bottom: 16px;
+        }
+        .hero h1 em { font-style: normal; color: var(--sky); }
+        .hero p { color: rgba(255,255,255,0.7); font-size: 16px; margin-bottom: 32px; max-width: 520px; }
+
+        /* Search Bar in Hero */
+        .hero-search {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 20px 24px;
+            border-radius: 20px;
+            max-width: 900px;
+        }
+        .search-field { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 140px; }
+        .search-field label { font-size: 11px; color: rgba(255,255,255,0.6); font-weight: 500; text-transform: uppercase; letter-spacing: 1px; }
+        .search-field input, .search-field select {
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 10px;
+            padding: 10px 14px;
+            color: white;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.2s;
+            width: 100%;
+        }
+        .search-field input::placeholder { color: rgba(255,255,255,0.4); }
+        .search-field input:focus, .search-field select:focus { border-color: var(--sky); background: rgba(255,255,255,0.18); }
+        .search-field select option { background: var(--teal-dark); color: white; }
+        .btn-search {
+            background: linear-gradient(135deg, var(--gold), #fbbf24);
+            color: var(--dark);
+            border: none;
+            padding: 12px 28px;
+            border-radius: 12px;
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+            align-self: flex-end;
+        }
+        .btn-search:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(245,158,11,0.35); }
+
+        /* Stats in hero */
+        .hero-stats { display: flex; gap: 32px; margin-top: 28px; }
+        .hero-stat { color: rgba(255,255,255,0.85); }
+        .hero-stat .num { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: white; }
+        .hero-stat .lbl { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+
+        /* ============================
+           MAIN LAYOUT
+        ============================ */
+        main { max-width: 1200px; margin: 0 auto; padding: 40px 40px 80px; }
+
+        /* ============================
+           SECTION TITLES
+        ============================ */
+        .section-header { margin-bottom: 28px; }
+        .section-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 26px;
+            color: var(--dark);
+            margin-bottom: 4px;
+        }
+        .section-header p { font-size: 14px; color: #64748b; }
+
+        /* ============================
+           TABS
+        ============================ */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            background: white;
+            padding: 5px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            margin-bottom: 32px;
+            width: fit-content;
+        }
+        .tab {
+            padding: 10px 24px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #64748b;
+            cursor: pointer;
+            transition: all 0.25s;
+            border: none;
+            background: transparent;
+            font-family: 'DM Sans', sans-serif;
+        }
+        .tab.active {
+            background: linear-gradient(135deg, var(--teal), var(--cyan));
+            color: white;
+            box-shadow: 0 4px 16px rgba(13,148,136,0.3);
+        }
+        .tab:hover:not(.active) { background: var(--border); color: var(--teal-dark); }
+
+        /* ============================
+           KPI CARDS
+        ============================ */
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 36px; }
+        .kpi-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 22px 20px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.25s;
+            box-shadow: var(--shadow);
+        }
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0; right: 0;
+            width: 80px; height: 80px;
+            background: var(--kpi-color, var(--teal-light));
+            opacity: 0.08;
+            border-radius: 0 0 0 80px;
+        }
+        .kpi-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+        .kpi-icon { font-size: 22px; margin-bottom: 10px; }
+        .kpi-label { font-size: 11px; color: #94a3b8; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+        .kpi-value { font-family: 'Playfair Display', serif; font-size: 30px; font-weight: 700; color: var(--dark); }
+        .kpi-sub { font-size: 12px; color: var(--green); font-weight: 500; margin-top: 4px; }
+
+        /* ============================
+           GRID LAYOUT: FORM + CATALOGUE
+        ============================ */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        /* ============================
+           FORM PANEL
+        ============================ */
+        .form-panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            position: sticky;
+            top: 92px;
+        }
+        .form-panel-header {
+            background: linear-gradient(135deg, var(--teal-dark), var(--teal));
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .form-panel-header h3 { font-family: 'Playfair Display', serif; font-size: 17px; color: white; }
+        .form-panel-body { padding: 24px; }
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 7px; }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            color: var(--text);
+            background: var(--bg);
+            transition: all 0.2s;
+            outline: none;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            border-color: var(--teal-light);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(13,148,136,0.08);
+        }
+        .form-group textarea { resize: vertical; min-height: 80px; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-top: 1px solid var(--border); }
+        .toggle-row label { font-size: 14px; color: var(--text); font-weight: 500; }
+        .toggle {
+            width: 44px; height: 24px;
+            background: #e2e8f0;
+            border-radius: 12px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .toggle.on { background: var(--teal); }
+        .toggle::after {
+            content: '';
+            position: absolute;
+            top: 2px; left: 2px;
+            width: 20px; height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+        }
+        .toggle.on::after { transform: translateX(20px); }
+        .btn-primary {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(135deg, var(--teal), var(--cyan));
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 4px;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(13,148,136,0.3); }
+        .btn-secondary {
+            width: 100%;
+            padding: 11px;
+            background: transparent;
+            color: var(--teal-dark);
+            border: 1.5px solid var(--teal-light);
+            border-radius: var(--radius-sm);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 8px;
+        }
+        .btn-secondary:hover { background: var(--bg); }
+
+        /* ============================
+           CATALOGUE
+        ============================ */
+        .catalogue-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 20px;
+        }
+        .hotel-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .hotel-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: var(--teal-light); }
+        .hotel-img {
+            height: 160px;
+            background: linear-gradient(135deg, var(--teal-dark), var(--cyan));
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+        }
+        .hotel-img-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, transparent 40%, rgba(4,47,46,0.6));
+        }
+        .hotel-badge {
+            position: absolute;
+            top: 12px; right: 12px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        .badge-available { background: rgba(16,185,129,0.9); color: white; }
+        .badge-unavailable { background: rgba(244,63,94,0.9); color: white; }
+        .hotel-price {
+            position: absolute;
+            bottom: 12px; left: 12px;
+            font-family: 'Playfair Display', serif;
+            font-size: 20px;
+            font-weight: 700;
+            color: white;
+        }
+        .hotel-price span { font-size: 12px; font-family: 'DM Sans', sans-serif; font-weight: 400; opacity: 0.8; }
+        .hotel-body { padding: 16px; }
+        .hotel-type { font-size: 11px; color: var(--teal); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+        .hotel-name { font-family: 'Playfair Display', serif; font-size: 16px; color: var(--dark); margin-bottom: 6px; }
+        .hotel-address { font-size: 12.5px; color: #64748b; display: flex; align-items: center; gap: 4px; }
+        .hotel-footer { padding: 12px 16px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .hotel-capacity { font-size: 12px; color: #64748b; display: flex; align-items: center; gap: 4px; }
+        .hotel-actions { display: flex; gap: 6px; }
+        .btn-icon {
+            width: 30px; height: 30px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: white;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 13px;
+            transition: all 0.2s;
+            color: var(--teal-dark);
+        }
+        .btn-icon:hover { background: var(--teal); color: white; border-color: var(--teal); }
+
+        /* ============================
+           MAP SECTION
+        ============================ */
+        #section-map { margin-top: 60px; scroll-margin-top: 90px; }
+        #map-container {
+            height: 480px;
+            border-radius: var(--radius);
+            overflow: hidden;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* ============================
+           RESERVATIONS TABLE
+        ============================ */
+        #section-reservations { margin-top: 60px; scroll-margin-top: 90px; }
+        .table-wrapper {
+            background: white;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        thead { background: linear-gradient(135deg, var(--teal-dark), var(--teal)); }
+        thead th { color: rgba(255,255,255,0.85); padding: 14px 20px; text-align: left; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; }
+        tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
+        tbody tr:last-child { border: none; }
+        tbody tr:hover { background: rgba(13,148,136,0.03); }
+        tbody td { padding: 14px 20px; color: var(--text); }
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .status-confirmed { background: rgba(16,185,129,0.1); color: var(--green); }
+        .status-pending { background: rgba(245,158,11,0.1); color: var(--gold); }
+        .status-cancelled { background: rgba(244,63,94,0.1); color: var(--red); }
+
+        /* ============================
+           RESERVATION FORM
+        ============================ */
+        #section-booking { margin-top: 60px; scroll-margin-top: 90px; }
+        .booking-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        /* ============================
+           AI ASSISTANT
+        ============================ */
+        .ai-fab {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            z-index: 200;
+        }
+        .ai-btn {
+            width: 60px; height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--teal-dark), var(--cyan));
+            border: none;
+            box-shadow: 0 8px 32px rgba(13,148,136,0.4);
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px;
+            transition: all 0.3s;
+            color: white;
+        }
+        .ai-btn:hover { transform: scale(1.1); box-shadow: 0 12px 40px rgba(13,148,136,0.5); }
+        .ai-btn.open { background: linear-gradient(135deg, var(--dark), #0f766e); }
+
+        .ai-window {
+            position: fixed;
+            bottom: 100px;
+            right: 28px;
+            width: 380px;
+            max-height: 520px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(4,47,46,0.2), 0 0 0 1px var(--border);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 199;
+            animation: slideUp 0.3s ease;
+        }
+        .ai-window.open { display: flex; }
+        @keyframes slideUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+        .ai-header {
+            background: linear-gradient(135deg, var(--teal-dark), var(--teal));
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .ai-avatar {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.15);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        .ai-header-text h4 { color: white; font-size: 15px; font-weight: 600; }
+        .ai-header-text p { color: rgba(255,255,255,0.6); font-size: 11px; }
+        .ai-header-actions { margin-left: auto; display: flex; gap: 8px; }
+        .ai-header-btn { background: transparent; border: none; color: rgba(255,255,255,0.7); cursor: pointer; font-size: 14px; padding: 4px; border-radius: 6px; transition: all 0.2s; }
+        .ai-header-btn:hover { color: white; background: rgba(255,255,255,0.1); }
+
+        .ai-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .msg { max-width: 85%; animation: fadeMsg 0.3s ease; }
+        @keyframes fadeMsg { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+        .msg.user { align-self: flex-end; }
+        .msg.bot { align-self: flex-start; }
+        .msg-bubble {
+            padding: 10px 14px;
+            border-radius: 16px;
+            font-size: 13.5px;
+            line-height: 1.55;
+        }
+        .msg.user .msg-bubble { background: linear-gradient(135deg, var(--teal), var(--cyan)); color: white; border-bottom-right-radius: 4px; }
+        .msg.bot .msg-bubble { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+        .msg-time { font-size: 10px; color: #94a3b8; margin-top: 4px; }
+        .msg.user .msg-time { text-align: right; }
+        .ai-suggestions { padding: 8px 16px; display: flex; gap: 6px; flex-wrap: wrap; border-top: 1px solid var(--border); }
+        .suggestion-chip {
+            font-size: 11.5px;
+            padding: 5px 12px;
+            border-radius: 20px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--teal-dark);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'DM Sans', sans-serif;
+            white-space: nowrap;
+        }
+        .suggestion-chip:hover { background: var(--teal); color: white; border-color: var(--teal); }
+        .ai-input-row {
+            padding: 12px 16px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        #ai-input {
+            flex: 1;
+            padding: 10px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 24px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13.5px;
+            outline: none;
+            transition: all 0.2s;
+            background: var(--bg);
+        }
+        #ai-input:focus { border-color: var(--teal-light); background: white; box-shadow: 0 0 0 4px rgba(13,148,136,0.07); }
+        .ai-send-btn, .ai-voice-btn {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 15px;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+        .ai-send-btn { background: linear-gradient(135deg, var(--teal), var(--cyan)); color: white; }
+        .ai-send-btn:hover { transform: scale(1.08); }
+        .ai-voice-btn { background: var(--bg); border: 1.5px solid var(--border); color: var(--teal-dark); }
+        .ai-voice-btn:hover { background: var(--red); color: white; border-color: var(--red); }
+        .ai-voice-btn.listening { background: var(--red); color: white; border-color: var(--red); animation: pulse-btn 1s infinite; }
+
+        /* Typing indicator */
+        .typing-indicator { display: flex; gap: 4px; align-items: center; padding: 10px 14px; }
+        .typing-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: bounce-dot 1.2s infinite; }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes bounce-dot { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-6px)} }
+
+        /* ============================
+           VOICE ASSISTANT OVERLAY
+        ============================ */
+        #voice-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 300;
+            background: rgba(4,47,46,0.85);
+            backdrop-filter: blur(8px);
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 20px;
+        }
+        #voice-overlay.active { display: flex; }
+        .voice-circle {
+            width: 120px; height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--teal), var(--cyan));
+            display: flex; align-items: center; justify-content: center;
+            font-size: 48px;
+            animation: voice-pulse 1.5s ease infinite;
+            box-shadow: 0 0 0 0 rgba(13,148,136,0.5);
+        }
+        @keyframes voice-pulse {
+            0% { box-shadow: 0 0 0 0 rgba(13,148,136,0.5); }
+            70% { box-shadow: 0 0 0 30px rgba(13,148,136,0); }
+            100% { box-shadow: 0 0 0 0 rgba(13,148,136,0); }
+        }
+        .voice-text { color: white; font-size: 18px; font-weight: 300; letter-spacing: 1px; }
+        .voice-close { color: rgba(255,255,255,0.5); font-size: 13px; cursor: pointer; margin-top: 8px; text-decoration: underline; }
+
+        /* ============================
+           TOAST
+        ============================ */
+        .toast-container { position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%); z-index: 400; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; }
+        .toast {
+            background: var(--dark);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-size: 13.5px;
+            font-weight: 500;
+            box-shadow: 0 8px 24px rgba(4,47,46,0.3);
+            animation: toast-in 0.3s ease, toast-out 0.3s ease 2.5s forwards;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .toast.success::before { content: '✅'; }
+        .toast.error::before { content: '❌'; }
+        .toast.info::before { content: 'ℹ️'; }
+        @keyframes toast-in { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+        @keyframes toast-out { to{opacity:0;transform:translateY(-8px)} }
+
+        /* ============================
+           RESPONSIVE
+        ============================ */
+        @media (max-width: 900px) {
+            nav { padding: 0 20px; }
+            .nav-links { display: none; }
+            main { padding: 24px 20px 60px; }
+            .content-grid { grid-template-columns: 1fr; }
+            .form-panel { position: static; }
+            .booking-grid { grid-template-columns: 1fr; }
+            .hero { padding: 48px 20px; }
+            .hero-stats { gap: 20px; }
+            .ai-window { width: calc(100vw - 32px); right: 16px; }
+        }
+
+        /* ============================
+           ANIMATIONS
+        ============================ */
+        .fade-in { animation: fadeIn 0.5s ease both; }
+        @keyframes fadeIn { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.35s ease; }
+
+        /* ============================
+           EMPTY STATE
+        ============================ */
+        .empty-state { text-align: center; padding: 60px 20px; color: #94a3b8; }
+        .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+        .empty-state p { font-size: 15px; }
+
+        /* Price range slider */
+        .range-wrapper { position: relative; }
+        input[type=range] {
+            width: 100%;
+            height: 4px;
+            border-radius: 2px;
+            background: linear-gradient(to right, var(--teal) 0%, var(--teal) 50%, var(--border) 50%);
+            outline: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+            border: none;
+            padding: 0;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px; height: 18px;
+            border-radius: 50%;
+            background: var(--teal);
+            box-shadow: 0 2px 8px rgba(13,148,136,0.4);
+            cursor: pointer;
+        }
+        .range-labels { display: flex; justify-content: space-between; font-size: 11px; color: #94a3b8; margin-top: 5px; }
+    </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+    <div class="nav-logo">FrontOffice <span>Hébergements</span></div>
+    <div class="nav-links">
+        <a href="#section-gestion" class="active" onclick="scrollTo('section-gestion')">Hébergements</a>
+        <a href="#section-map" onclick="scrollTo('section-map')">Carte</a>
+        <a href="#section-reservations" onclick="scrollTo('section-reservations')">Réservations</a>
+        <a href="#section-booking" onclick="scrollTo('section-booking')">Nouvelle réservation</a>
+    </div>
+    <div class="nav-actions">
+        <button class="btn-voice-nav" id="navVoiceBtn" onclick="toggleVoice()" title="Assistant vocal">🎙️</button>
+    </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+    <div class="hero-inner">
+        <h1>Trouvez votre <em>hébergement</em><br>idéal en Tunisie</h1>
+        <p>Gérez, réservez et explorez les meilleures offres d'hébergements premium avec notre plateforme intelligente.</p>
+
+        <div class="hero-search">
+            <div class="search-field">
+                <label>🔍 Destination</label>
+                <input type="text" id="searchInput" placeholder="Tunis, Sousse, Djerba..." oninput="filterHebergements()">
+            </div>
+            <div class="search-field">
+                <label>🏨 Type</label>
+                <select id="typeFilter" onchange="filterHebergements()">
+                    <option value="">Tous les types</option>
+                    <option value="Hotel">Hôtel</option>
+                    <option value="Appartement">Appartement</option>
+                    <option value="Villa">Villa</option>
+                    <option value="Riad">Riad</option>
+                </select>
+            </div>
+            <div class="search-field" style="min-width:180px">
+                <label>💰 Budget max: <span id="budgetVal">1000</span> DT/nuit</label>
+                <input type="range" id="budgetSlider" min="50" max="2000" value="1000" oninput="updateBudget(this.value)">
+                <div class="range-labels"><span>50 DT</span><span>2000 DT</span></div>
+            </div>
+            <div class="search-field">
+                <label>👥 Capacité min</label>
+                <input type="number" id="capFilter" min="1" value="1" style="width:80px" oninput="filterHebergements()">
+            </div>
+            <button class="btn-search" onclick="filterHebergements()">Rechercher</button>
+        </div>
+
+        <div class="hero-stats">
+            <div class="hero-stat"><div class="num" id="statTotal">5</div><div class="lbl">Hébergements</div></div>
+            <div class="hero-stat"><div class="num" id="statDispos">5</div><div class="lbl">Disponibles</div></div>
+            <div class="hero-stat"><div class="num" id="statPrix">286 DT</div><div class="lbl">Prix moyen / nuit</div></div>
+            <div class="hero-stat"><div class="num">3</div><div class="lbl">Villes couvertes</div></div>
+        </div>
+    </div>
+</div>
+
+<!-- MAIN -->
+<main>
+
+    <!-- TABS -->
+    <div class="tabs">
+        <button class="tab active" onclick="showTab('tab-gestion', this)">🏨 Gestion Hébergements</button>
+        <button class="tab" onclick="showTab('tab-reservations', this)">📋 Réservations</button>
+    </div>
+
+    <!-- TAB: GESTION -->
+    <div id="tab-gestion" class="tab-content active">
+
+        <!-- KPIs -->
+        <div class="kpi-grid">
+            <div class="kpi-card" style="--kpi-color: #14b8a6">
+                <div class="kpi-icon">🏨</div>
+                <div class="kpi-label">Total</div>
+                <div class="kpi-value" id="kpiTotal">5</div>
+                <div class="kpi-sub">hébergements</div>
+            </div>
+            <div class="kpi-card" style="--kpi-color: #10b981">
+                <div class="kpi-icon">✅</div>
+                <div class="kpi-label">Disponibles</div>
+                <div class="kpi-value" id="kpiDispos">5</div>
+                <div class="kpi-sub">prêts à réserver</div>
+            </div>
+            <div class="kpi-card" style="--kpi-color: #f59e0b">
+                <div class="kpi-icon">💰</div>
+                <div class="kpi-label">Prix moyen</div>
+                <div class="kpi-value" id="kpiPrix">286 DT</div>
+                <div class="kpi-sub">par nuit</div>
+            </div>
+            <div class="kpi-card" style="--kpi-color: #06b6d4">
+                <div class="kpi-icon">⭐</div>
+                <div class="kpi-label">Note moy.</div>
+                <div class="kpi-value">4.7</div>
+                <div class="kpi-sub">satisfaction client</div>
+            </div>
+        </div>
+
+        <!-- Content Grid -->
+        <div id="section-gestion" class="content-grid">
+
+            <!-- Form Panel -->
+            <div class="form-panel">
+                <div class="form-panel-header">
+                    <span style="font-size:18px">🏨</span>
+                    <h3 id="formTitle">Ajouter un hébergement</h3>
+                </div>
+                <div class="form-panel-body">
+                    <input type="hidden" id="editId">
+                    <div class="form-group">
+                        <label>Nom de l'hébergement</label>
+                        <input type="text" id="fNom" placeholder="Ex: Hotel Paradise">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Type</label>
+                            <select id="fType">
+                                <option value="Hotel">Hôtel</option>
+                                <option value="Appartement">Appartement</option>
+                                <option value="Villa">Villa</option>
+                                <option value="Riad">Riad</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Capacité (pers.)</label>
+                            <input type="number" id="fCapacite" min="1" value="2">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Adresse</label>
+                        <input type="text" id="fAdresse" placeholder="Ex: Centre ville Tunis">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Prix / nuit (DT)</label>
+                            <input type="number" id="fPrix" min="0" step="0.5" placeholder="Ex: 180">
+                        </div>
+                        <div class="form-group">
+                            <label>Note (/ 5)</label>
+                            <input type="number" id="fNote" min="1" max="5" step="0.1" value="4.5">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="fDesc" placeholder="Décrivez l'hébergement..."></textarea>
+                    </div>
+                    <div class="toggle-row">
+                        <label>Disponible</label>
+                        <div class="toggle on" id="fDispo" onclick="this.classList.toggle('on')"></div>
+                    </div>
+                    <button class="btn-primary" onclick="saveHebergement()">💾 Enregistrer</button>
+                    <button class="btn-secondary" onclick="resetForm()">↩️ Réinitialiser</button>
+                </div>
+            </div>
+
+            <!-- Catalogue -->
+            <div>
+                <div class="section-header">
+                    <h2>Catalogue Hébergements</h2>
+                    <p id="catalogueCount">5 hébergements trouvés</p>
+                </div>
+                <div class="catalogue-grid" id="catalogue"></div>
+            </div>
+        </div>
+
+        <!-- MAP -->
+        <div id="section-map" style="margin-top:48px">
+            <div class="section-header">
+                <h2>🗺️ Carte des hébergements</h2>
+                <p>Localisez tous les hébergements sur la carte interactive</p>
+            </div>
+            <div id="map-container"></div>
+        </div>
+
+    </div>
+
+    <!-- TAB: RESERVATIONS -->
+    <div id="tab-reservations" class="tab-content">
+
+        <div id="section-booking" style="margin-bottom:40px">
+            <div class="section-header">
+                <h2>➕ Créer une réservation</h2>
+                <p>Remplissez le formulaire pour ajouter une nouvelle réservation</p>
+            </div>
+            <div class="booking-grid">
+                <div class="form-panel" style="position:static">
+                    <div class="form-panel-header">
+                        <span style="font-size:18px">📅</span>
+                        <h3>Détails de la réservation</h3>
+                    </div>
+                    <div class="form-panel-body">
+                        <div class="form-group">
+                            <label>Hébergement</label>
+                            <select id="rHeberg" onchange="calcPrice()">
+                                <option value="">Sélectionner...</option>
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Date début</label>
+                                <input type="date" id="rDateDebut" onchange="calcPrice()">
+                            </div>
+                            <div class="form-group">
+                                <label>Date fin</label>
+                                <input type="date" id="rDateFin" onchange="calcPrice()">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Nb personnes</label>
+                                <input type="number" id="rPersonnes" min="1" value="1" onchange="calcPrice()">
+                            </div>
+                            <div class="form-group">
+                                <label>Statut</label>
+                                <select id="rStatut">
+                                    <option value="Confirmée">Confirmée</option>
+                                    <option value="En attente">En attente</option>
+                                    <option value="Annulée">Annulée</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="kpi-card" style="--kpi-color:#f59e0b; margin-bottom:16px">
+                            <div class="kpi-label">Prix total estimé</div>
+                            <div class="kpi-value" id="prixTotal" style="font-size:22px">— DT</div>
+                            <div class="kpi-sub" id="nuitCalc"></div>
+                        </div>
+                        <button class="btn-primary" onclick="saveReservation()">📋 Créer la réservation</button>
+                    </div>
+                </div>
+                <div>
+                    <div class="section-header"><h2>Historique</h2><p>Toutes vos réservations récentes</p></div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead><tr><th>ID</th><th>Hébergement</th><th>Période</th><th>Prix total</th><th>Statut</th><th>Actions</th></tr></thead>
+                            <tbody id="reservTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</main>
+
+<!-- AI ASSISTANT FAB -->
+<div class="ai-fab">
+    <div class="ai-window" id="aiWindow">
+        <div class="ai-header">
+            <div class="ai-avatar">🤖</div>
+            <div class="ai-header-text">
+                <h4>Assistant FrontOffice</h4>
+                <p>Powered by Claude AI · En ligne</p>
+            </div>
+            <div class="ai-header-actions">
+                <button class="ai-header-btn" onclick="clearChat()" title="Effacer">🗑️</button>
+                <button class="ai-header-btn" onclick="toggleAI()" title="Fermer">✕</button>
+            </div>
+        </div>
+        <div class="ai-messages" id="aiMessages"></div>
+        <div class="ai-suggestions" id="aiSuggestions">
+            <span class="suggestion-chip" onclick="askSuggestion(this)">Hébergements disponibles ?</span>
+            <span class="suggestion-chip" onclick="askSuggestion(this)">Meilleur rapport qualité/prix</span>
+            <span class="suggestion-chip" onclick="askSuggestion(this)">Comment réserver ?</span>
+            <span class="suggestion-chip" onclick="askSuggestion(this)">Hôtels à Tunis</span>
+        </div>
+        <div class="ai-input-row">
+            <input type="text" id="ai-input" placeholder="Posez votre question..." onkeydown="if(e.key==='Enter')sendAI()">
+            <button class="ai-voice-btn" id="aiVoiceBtn" onclick="startAIVoice()" title="Parler">🎙️</button>
+            <button class="ai-send-btn" onclick="sendAI()">➤</button>
+        </div>
+    </div>
+    <button class="ai-btn" id="aiFab" onclick="toggleAI()">🤖</button>
+</div>
+
+<!-- VOICE OVERLAY -->
+<div id="voice-overlay">
+    <div class="voice-circle">🎙️</div>
+    <div class="voice-text" id="voiceText">Je vous écoute...</div>
+    <div class="voice-close" onclick="stopVoice()">Annuler</div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+    // =============================================
+    // DATA
+    // =============================================
+    let hebergements = [
+        { id: 1, nom: 'Hotel Paradise', type: 'Hotel', adresse: 'Centre ville Tunis', prix: 180, capacite: 2, disponible: true, note: 4.8, desc: 'Hôtel de luxe au cœur de Tunis.', lat: 36.8065, lng: 10.1815 },
+        { id: 123456, nom: 'Hotel Residence Foch', type: 'Hotel', adresse: 'Avenue Habib Bourguiba, Tunis', prix: 250, capacite: 4, disponible: true, note: 4.6, desc: 'Résidence hôtelière haut de gamme.', lat: 36.8090, lng: 10.1800 },
+        { id: 123458, nom: 'Hotel Paradise Deluxe', type: 'Hotel', adresse: 'Sidi Bou Said', prix: 380, capacite: 3, disponible: true, note: 4.9, desc: 'Vue imprenable sur la mer.', lat: 36.8688, lng: 10.3416 },
+        { id: 123459, nom: 'Villa Jasmin', type: 'Villa', adresse: 'La Marsa, Tunis', prix: 420, capacite: 8, disponible: true, note: 4.7, desc: 'Grande villa avec piscine privée.', lat: 36.8818, lng: 10.3200 },
+        { id: 123460, nom: 'Riad El Assel', type: 'Riad', adresse: 'Médina de Tunis', prix: 200, capacite: 2, disponible: true, note: 4.5, desc: 'Riad traditionnel rénové avec patio.', lat: 36.7975, lng: 10.1720 },
+    ];
+
+    let reservations = [
+        { id: 1, hebId: 1, debut: '2026-05-01', fin: '2026-05-05', prix: 720, statut: 'Confirmée', personnes: 2 },
+        { id: 2, hebId: 1, debut: '2026-05-01', fin: '2026-05-05', prix: 720, statut: 'Confirmée', personnes: 2 },
+        { id: 3, hebId: 1, debut: '2026-05-01', fin: '2026-05-05', prix: 720, statut: 'Confirmée', personnes: 2 },
+        { id: 4, hebId: 1, debut: '2026-05-01', fin: '2026-05-05', prix: 720, statut: 'Confirmée', personnes: 2 },
+        { id: 5, hebId: 123459, debut: '2026-04-16', fin: '2026-04-24', prix: 3360, statut: 'En attente', personnes: 4 },
+    ];
+
+    let filteredH = [...hebergements];
+    let map, markers = [];
+    let aiOpen = false;
+    let chatHistory = [];
+    let recognition = null;
+    let voiceTarget = null; // 'nav' | 'ai'
+
+    const EMOJI = { Hotel: '🏨', Villa: '🏡', Appartement: '🏢', Riad: '🕌' };
+
+    // =============================================
+    // TABS
+    // =============================================
+    function showTab(id, btn) {
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        btn.classList.add('active');
+        if (id === 'tab-reservations') populateHebSelect();
+    }
+
+    // =============================================
+    // FILTERS
+    // =============================================
+    function updateBudget(v) {
+        document.getElementById('budgetVal').textContent = v;
+        const pct = (v - 50) / (2000 - 50) * 100;
+        document.getElementById('budgetSlider').style.background =
+            `linear-gradient(to right, var(--teal) 0%, var(--teal) ${pct}%, var(--border) ${pct}%)`;
+        filterHebergements();
+    }
+
+    function filterHebergements() {
+        const q = (document.getElementById('searchInput').value || '').toLowerCase();
+        const type = document.getElementById('typeFilter').value;
+        const budget = parseFloat(document.getElementById('budgetSlider').value);
+        const cap = parseInt(document.getElementById('capFilter').value) || 1;
+
+        filteredH = hebergements.filter(h =>
+            (!q || h.nom.toLowerCase().includes(q) || h.adresse.toLowerCase().includes(q)) &&
+            (!type || h.type === type) &&
+            h.prix <= budget &&
+            h.capacite >= cap
+        );
+        renderCatalogue();
+        updateKPIs();
+        updateMapMarkers();
+    }
+
+    // =============================================
+    // RENDER CATALOGUE
+    // =============================================
+    function renderCatalogue() {
+        const el = document.getElementById('catalogue');
+        document.getElementById('catalogueCount').textContent = `${filteredH.length} hébergement${filteredH.length>1?'s':''} trouvé${filteredH.length>1?'s':''}`;
+        if (!filteredH.length) {
+            el.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><div class="icon">🔍</div><p>Aucun hébergement ne correspond à vos critères.</p></div>';
+            return;
+        }
+        el.innerHTML = filteredH.map(h => `
+    <div class="hotel-card fade-in" onclick="selectCard(${h.id})">
+      <div class="hotel-img" style="background:linear-gradient(135deg,${colorFor(h.type)})">
+        <span>${EMOJI[h.type] || '🏨'}</span>
+        <div class="hotel-img-overlay"></div>
+        <span class="hotel-badge ${h.disponible ? 'badge-available' : 'badge-unavailable'}">
+          ${h.disponible ? '✓ Disponible' : '✗ Indisponible'}
+        </span>
+        <div class="hotel-price">${h.prix} DT <span>/ nuit</span></div>
+      </div>
+      <div class="hotel-body">
+        <div class="hotel-type">${h.type}</div>
+        <div class="hotel-name">${h.nom}</div>
+        <div class="hotel-address">📍 ${h.adresse}</div>
+        <div style="margin-top:8px;font-size:12px;color:#94a3b8">${h.desc}</div>
+      </div>
+      <div class="hotel-footer">
+        <div class="hotel-capacity">👥 ${h.capacite} pers. &nbsp;⭐ ${h.note}</div>
+        <div class="hotel-actions">
+          <button class="btn-icon" onclick="editH(${h.id},event)" title="Modifier">✏️</button>
+          <button class="btn-icon" onclick="deleteH(${h.id},event)" title="Supprimer">🗑️</button>
+          <button class="btn-icon" onclick="showOnMap(${h.id},event)" title="Voir sur carte">🗺️</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+    }
+
+    function colorFor(type) {
+        const c = { Hotel:'#0f766e,#14b8a6', Villa:'#065f46,#10b981', Appartement:'#1e3a5f,#38bdf8', Riad:'#78350f,#f59e0b' };
+        return c[type] || '#0f766e,#06b6d4';
+    }
+
+    // =============================================
+    // UPDATE KPIs
+    // =============================================
+    function updateKPIs() {
+        const dispos = hebergements.filter(h => h.disponible).length;
+        const avgPrix = hebergements.length ? Math.round(hebergements.reduce((a,h)=>a+h.prix,0)/hebergements.length) : 0;
+        document.getElementById('kpiTotal').textContent = hebergements.length;
+        document.getElementById('kpiDispos').textContent = dispos;
+        document.getElementById('kpiPrix').textContent = avgPrix + ' DT';
+        document.getElementById('statTotal').textContent = hebergements.length;
+        document.getElementById('statDispos').textContent = dispos;
+        document.getElementById('statPrix').textContent = avgPrix + ' DT';
+    }
+
+    // =============================================
+    // FORM - HEBERGEMENT
+    // =============================================
+    function selectCard(id) {
+        editH(id, { stopPropagation: ()=>{} });
+        document.querySelector('.form-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function editH(id, e) {
+        e.stopPropagation();
+        const h = hebergements.find(x=>x.id===id);
+        if (!h) return;
+        document.getElementById('editId').value = h.id;
+        document.getElementById('fNom').value = h.nom;
+        document.getElementById('fType').value = h.type;
+        document.getElementById('fAdresse').value = h.adresse;
+        document.getElementById('fPrix').value = h.prix;
+        document.getElementById('fCapacite').value = h.capacite;
+        document.getElementById('fNote').value = h.note;
+        document.getElementById('fDesc').value = h.desc || '';
+        const tog = document.getElementById('fDispo');
+        tog.classList.toggle('on', h.disponible);
+        document.getElementById('formTitle').textContent = 'Modifier l\'hébergement';
+    }
+
+    function saveHebergement() {
+        const nom = document.getElementById('fNom').value.trim();
+        const prix = parseFloat(document.getElementById('fPrix').value);
+        if (!nom || isNaN(prix)) { toast('Remplissez le nom et le prix.', 'error'); return; }
+        const editId = document.getElementById('editId').value;
+        const data = {
+            nom, prix,
+            type: document.getElementById('fType').value,
+            adresse: document.getElementById('fAdresse').value,
+            capacite: parseInt(document.getElementById('fCapacite').value) || 1,
+            note: parseFloat(document.getElementById('fNote').value) || 4.5,
+            desc: document.getElementById('fDesc').value,
+            disponible: document.getElementById('fDispo').classList.contains('on'),
+        };
+        if (editId) {
+            const i = hebergements.findIndex(h=>h.id==editId);
+            hebergements[i] = { ...hebergements[i], ...data };
+            toast('Hébergement mis à jour ✨', 'success');
+        } else {
+            data.id = Date.now();
+            data.lat = 36.8 + (Math.random()-0.5)*0.1;
+            data.lng = 10.2 + (Math.random()-0.5)*0.1;
+            hebergements.push(data);
+            toast('Hébergement ajouté ! 🎉', 'success');
+        }
+        resetForm();
+        filteredH = [...hebergements];
+        renderCatalogue();
+        updateKPIs();
+        initMap();
+    }
+
+    function deleteH(id, e) {
+        e.stopPropagation();
+        hebergements = hebergements.filter(h=>h.id!==id);
+        filteredH = filteredH.filter(h=>h.id!==id);
+        renderCatalogue();
+        updateKPIs();
+        initMap();
+        toast('Hébergement supprimé', 'info');
+    }
+
+    function resetForm() {
+        document.getElementById('editId').value = '';
+        ['fNom','fAdresse','fPrix','fDesc'].forEach(id => document.getElementById(id).value='');
+        document.getElementById('fCapacite').value = 2;
+        document.getElementById('fNote').value = 4.5;
+        document.getElementById('fDispo').classList.add('on');
+        document.getElementById('formTitle').textContent = 'Ajouter un hébergement';
+    }
+
+    // =============================================
+    // MAP
+    // =============================================
+    function initMap() {
+        if (!map) {
+            map = L.map('map-container').setView([36.82, 10.17], 11);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors',
+                maxZoom: 19
+            }).addTo(map);
+        }
+        markers.forEach(m => m.remove());
+        markers = [];
+        hebergements.forEach(h => {
+            if (!h.lat || !h.lng) return;
+            const icon = L.divIcon({
+                html: `<div style="background:linear-gradient(135deg,#0d9488,#06b6d4);color:white;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:600;white-space:nowrap;box-shadow:0 4px 12px rgba(13,148,136,0.4);border:2px solid white">${EMOJI[h.type]||'🏨'} ${h.nom}</div>`,
+                className: '', iconAnchor: [0, 0]
+            });
+            const marker = L.marker([h.lat, h.lng], { icon })
+                .addTo(map)
+                .bindPopup(`
+        <div style="font-family:'DM Sans',sans-serif;padding:4px;min-width:180px">
+          <strong style="font-size:15px;color:#0f766e">${h.nom}</strong><br>
+          <span style="color:#64748b;font-size:12px">${h.type} · ${h.adresse}</span><br>
+          <span style="color:#f59e0b;font-weight:600;font-size:14px">${h.prix} DT/nuit</span><br>
+          <span style="${h.disponible?'color:#10b981':'color:#f43f5e'};font-size:12px">
+            ${h.disponible?'✓ Disponible':'✗ Indisponible'}
+          </span><br>
+          <span style="color:#94a3b8;font-size:11px">⭐ ${h.note}/5 · 👥 ${h.capacite} pers.</span>
+        </div>
+      `);
+            markers.push(marker);
+        });
+    }
+
+    function updateMapMarkers() { initMap(); }
+
+    function showOnMap(id, e) {
+        e.stopPropagation();
+        const h = hebergements.find(x=>x.id===id);
+        if (!h || !h.lat) return;
+        // Switch to tab
+        document.getElementById('tab-gestion').classList.add('active');
+        document.getElementById('section-map').scrollIntoView({ behavior:'smooth' });
+        setTimeout(() => {
+            map.setView([h.lat, h.lng], 15);
+            markers.forEach(m => { if (m.getLatLng().lat === h.lat) m.openPopup(); });
+        }, 400);
+    }
+
+    // =============================================
+    // RESERVATIONS
+    // =============================================
+    function populateHebSelect() {
+        const sel = document.getElementById('rHeberg');
+        sel.innerHTML = '<option value="">Sélectionner...</option>' +
+            hebergements.map(h => `<option value="${h.id}">${h.nom} (${h.prix} DT/nuit)</option>`).join('');
+    }
+
+    function calcPrice() {
+        const hId = document.getElementById('rHeberg').value;
+        const d1 = document.getElementById('rDateDebut').value;
+        const d2 = document.getElementById('rDateFin').value;
+        const el = document.getElementById('prixTotal');
+        const sub = document.getElementById('nuitCalc');
+        if (!hId || !d1 || !d2) { el.textContent = '— DT'; sub.textContent = ''; return; }
+        const h = hebergements.find(x=>x.id==hId);
+        const nuits = Math.round((new Date(d2)-new Date(d1))/(86400000));
+        if (nuits <= 0) { el.textContent = '— DT'; sub.textContent = 'Dates invalides'; return; }
+        const total = nuits * h.prix;
+        el.textContent = total.toFixed(0) + ' DT';
+        sub.textContent = `${nuits} nuit${nuits>1?'s':''} × ${h.prix} DT`;
+    }
+
+    function saveReservation() {
+        const hId = document.getElementById('rHeberg').value;
+        const d1 = document.getElementById('rDateDebut').value;
+        const d2 = document.getElementById('rDateFin').value;
+        if (!hId || !d1 || !d2) { toast('Remplissez tous les champs', 'error'); return; }
+        const h = hebergements.find(x=>x.id==hId);
+        const nuits = Math.round((new Date(d2)-new Date(d1))/(86400000));
+        if (nuits <= 0) { toast('Dates invalides', 'error'); return; }
+        reservations.push({
+            id: reservations.length + 1,
+            hebId: parseInt(hId),
+            debut: d1, fin: d2,
+            prix: nuits * h.prix,
+            statut: document.getElementById('rStatut').value,
+            personnes: parseInt(document.getElementById('rPersonnes').value) || 1
+        });
+        renderReservations();
+        toast('Réservation créée ! 🎉', 'success');
+    }
+
+    function renderReservations() {
+        const tbody = document.getElementById('reservTable');
+        if (!reservations.length) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:40px;color:#94a3b8">Aucune réservation</td></tr>';
+            return;
+        }
+        tbody.innerHTML = reservations.map(r => {
+            const h = hebergements.find(x=>x.id===r.hebId);
+            const cls = r.statut==='Confirmée' ? 'status-confirmed' : r.statut==='En attente' ? 'status-pending' : 'status-cancelled';
+            return `<tr>
+      <td><strong>#${r.id}</strong></td>
+      <td>${h ? h.nom : '#'+r.hebId}</td>
+      <td style="font-size:12px;color:#64748b">${r.debut} → ${r.fin}</td>
+      <td><strong>${r.prix.toFixed(0)} DT</strong></td>
+      <td><span class="status-badge ${cls}">${r.statut}</span></td>
+      <td>
+        <button class="btn-icon" onclick="deleteReserv(${r.id})" title="Supprimer">🗑️</button>
+      </td>
+    </tr>`;
+        }).join('');
+    }
+
+    function deleteReserv(id) {
+        reservations = reservations.filter(r=>r.id!==id);
+        renderReservations();
+        toast('Réservation supprimée', 'info');
+    }
+
+    // =============================================
+    // AI ASSISTANT
+    // =============================================
+    function toggleAI() {
+        aiOpen = !aiOpen;
+        document.getElementById('aiWindow').classList.toggle('open', aiOpen);
+        document.getElementById('aiFab').classList.toggle('open', aiOpen);
+        if (aiOpen && !chatHistory.length) {
+            addBotMsg("Bonjour ! 👋 Je suis votre assistant FrontOffice. Je connais tous vos hébergements et réservations. Comment puis-je vous aider ?");
+        }
+    }
+
+    function clearChat() {
+        chatHistory = [];
+        document.getElementById('aiMessages').innerHTML = '';
+        addBotMsg("Chat réinitialisé. Comment puis-je vous aider ?");
+    }
+
+    function askSuggestion(el) {
+        document.getElementById('ai-input').value = el.textContent;
+        sendAI();
+    }
+
+    function addBotMsg(text) {
+        const container = document.getElementById('aiMessages');
+        const div = document.createElement('div');
+        div.className = 'msg bot';
+        div.innerHTML = `<div class="msg-bubble">${text}</div><div class="msg-time">${new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</div>`;
+        container.appendChild(div);
+        container.scrollTop = container.scrollHeight;
+    }
+
+    function addUserMsg(text) {
+        const container = document.getElementById('aiMessages');
+        const div = document.createElement('div');
+        div.className = 'msg user';
+        div.innerHTML = `<div class="msg-bubble">${text}</div><div class="msg-time">${new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</div>`;
+        container.appendChild(div);
+        container.scrollTop = container.scrollHeight;
+    }
+
+    function showTyping() {
+        const container = document.getElementById('aiMessages');
+        const div = document.createElement('div');
+        div.className = 'msg bot'; div.id = 'typing';
+        div.innerHTML = `<div class="msg-bubble"><div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div>`;
+        container.appendChild(div);
+        container.scrollTop = container.scrollHeight;
+    }
+
+    function hideTyping() {
+        const t = document.getElementById('typing');
+        if (t) t.remove();
+    }
+
+    async function sendAI() {
+        const input = document.getElementById('ai-input');
+        const text = input.value.trim();
+        if (!text) return;
+        input.value = '';
+        addUserMsg(text);
+        chatHistory.push({ role: 'user', content: text });
+        showTyping();
+
+        // Build context about current data
+        const ctx = buildContext();
+
+        try {
+            const resp = await fetch('https://api.anthropic.com/v1/messages', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    model: 'claude-sonnet-4-20250514',
+                    max_tokens: 1000,
+                    system: `Tu es un assistant intelligent pour la plateforme FrontOffice Hébergements Premium, une application de gestion d'hébergements en Tunisie.
+
+DONNÉES ACTUELLES:
+${ctx}
+
+Tu réponds en français, de façon concise et utile. Tu peux :
+- Donner des informations sur les hébergements disponibles
+- Suggérer des hébergements selon les préférences
+- Expliquer comment utiliser l'application
+- Calculer des prix de réservation
+- Donner des conseils sur les destinations tunisiennes
+- Analyser les réservations existantes
+
+Réponds toujours en HTML simple (pas de markdown). Utilise des <strong> et des <br> pour la mise en forme.`,
+                    messages: chatHistory
+                })
+            });
+            hideTyping();
+            const data = await resp.json();
+            const reply = data.content?.map(c=>c.text||'').join('') || "Désolé, je n'ai pas pu répondre.";
+            chatHistory.push({ role: 'assistant', content: reply });
+            addBotMsg(reply);
+            speakResponse(reply.replace(/<[^>]+>/g, ''));
+        } catch(err) {
+            hideTyping();
+            // Fallback local
+            const reply = localAI(text);
+            chatHistory.push({ role: 'assistant', content: reply });
+            addBotMsg(reply);
+            speakResponse(reply.replace(/<[^>]+>/g, ''));
+        }
+    }
+
+    function buildContext() {
+        const disponibles = hebergements.filter(h=>h.disponible);
+        return `
+Hébergements (${hebergements.length} total, ${disponibles.length} disponibles):
+${hebergements.map(h=>`- ${h.nom} (${h.type}, ${h.adresse}) : ${h.prix} DT/nuit, capacité ${h.capacite}, ${h.disponible?'disponible':'indisponible'}, note ${h.note}/5`).join('\n')}
+
+Réservations (${reservations.length} total):
+${reservations.map(r=>{const h=hebergements.find(x=>x.id===r.hebId); return `- Réserv.#${r.id}: ${h?h.nom:'?'}, ${r.debut}→${r.fin}, ${r.prix} DT, ${r.statut}`;}).join('\n')}
+  `;
+    }
+
+    function localAI(q) {
+        const ql = q.toLowerCase();
+        const dispos = hebergements.filter(h=>h.disponible);
+        if (ql.includes('disponible')) return `Il y a actuellement <strong>${dispos.length} hébergements disponibles</strong> :<br>${dispos.map(h=>`• ${h.nom} — ${h.prix} DT/nuit`).join('<br>')}`;
+        if (ql.includes('pas cher') || ql.includes('budget')) {
+            const sorted = [...hebergements].sort((a,b)=>a.prix-b.prix);
+            return `Le moins cher est <strong>${sorted[0].nom}</strong> à <strong>${sorted[0].prix} DT/nuit</strong>. Ensuite ${sorted[1].nom} à ${sorted[1].prix} DT.`;
+        }
+        if (ql.includes('réserver') || ql.includes('comment')) return `Pour réserver :<br>1. Allez dans l'onglet <strong>Réservations</strong><br>2. Choisissez l'hébergement<br>3. Sélectionnez vos dates<br>4. Cliquez sur <strong>Créer la réservation</strong>`;
+        if (ql.includes('tunis')) return `Nous avons <strong>${hebergements.filter(h=>h.adresse.includes('Tunis')).length} hébergements à Tunis</strong>. Le plus populaire est l'Hotel Paradise à 180 DT/nuit.`;
+        return `Je suis votre assistant FrontOffice ! Actuellement vous avez <strong>${hebergements.length} hébergements</strong> et <strong>${reservations.length} réservations</strong>. Que souhaitez-vous savoir ?`;
+    }
+
+    // =============================================
+    // VOICE
+    // =============================================
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    function toggleVoice() {
+        voiceTarget = 'nav';
+        startListening();
+    }
+
+    function startAIVoice() {
+        if (!aiOpen) toggleAI();
+        voiceTarget = 'ai';
+        startListening();
+    }
+
+    function startListening() {
+        if (!SpeechRecognition) { toast("Reconnaissance vocale non supportée sur ce navigateur", 'error'); return; }
+        if (recognition) { recognition.stop(); return; }
+        recognition = new SpeechRecognition();
+        recognition.lang = 'fr-FR';
+        recognition.continuous = false;
+        recognition.interimResults = true;
+
+        document.getElementById('voice-overlay').classList.add('active');
+        document.getElementById('navVoiceBtn').classList.add('listening');
+        document.getElementById('aiVoiceBtn').classList.add('listening');
+
+        recognition.onresult = e => {
+            const transcript = Array.from(e.results).map(r=>r[0].transcript).join('');
+            document.getElementById('voiceText').textContent = `"${transcript}"`;
+            if (e.results[0].isFinal) {
+                stopVoice();
+                if (voiceTarget === 'ai') {
+                    document.getElementById('ai-input').value = transcript;
+                    sendAI();
+                } else {
+                    document.getElementById('searchInput').value = transcript;
+                    filterHebergements();
+                    toast(`Recherche : "${transcript}"`, 'info');
+                }
+            }
+        };
+        recognition.onerror = () => stopVoice();
+        recognition.onend = () => stopVoice();
+        recognition.start();
+    }
+
+    function stopVoice() {
+        if (recognition) { recognition.stop(); recognition = null; }
+        document.getElementById('voice-overlay').classList.remove('active');
+        document.getElementById('voiceText').textContent = "Je vous écoute...";
+        document.getElementById('navVoiceBtn').classList.remove('listening');
+        document.getElementById('aiVoiceBtn').classList.remove('listening');
+    }
+
+    function speakResponse(text) {
+        if (!window.speechSynthesis || text.length > 300) return;
+        const short = text.substring(0, 200);
+        const utt = new SpeechSynthesisUtterance(short);
+        utt.lang = 'fr-FR';
+        utt.rate = 1.05;
+        utt.pitch = 1;
+        const voices = speechSynthesis.getVoices();
+        const frVoice = voices.find(v => v.lang.startsWith('fr'));
+        if (frVoice) utt.voice = frVoice;
+        speechSynthesis.cancel();
+        speechSynthesis.speak(utt);
+    }
+
+    // =============================================
+    // TOAST
+    // =============================================
+    function toast(msg, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        el.className = `toast ${type}`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => el.remove(), 3000);
+    }
+
+    // =============================================
+    // NAV SCROLL
+    // =============================================
+    function scrollTo(id) {
+        const el = document.getElementById(id);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Active nav on scroll
+    window.addEventListener('scroll', () => {
+        const links = document.querySelectorAll('.nav-links a');
+        const sections = ['section-gestion','section-map','section-reservations','section-booking'];
+        let current = '';
+        sections.forEach(id => {
+            const el = document.getElementById(id);
+            if (el && el.getBoundingClientRect().top < 100) current = id;
+        });
+        links.forEach(a => {
+            a.classList.toggle('active', a.getAttribute('href') === '#'+current);
+        });
+    });
+
+    // Fix AI input
+    document.getElementById('ai-input').addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') sendAI();
+    });
+
+    // =============================================
+    // INIT
+    // =============================================
+    window.addEventListener('load', () => {
+        renderCatalogue();
+        renderReservations();
+        updateKPIs();
+        setTimeout(initMap, 200);
+        speechSynthesis.getVoices(); // preload voices
+    });
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FrontOffice Hébergements Premium</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        :root {
+            --teal: #0d9488;
+            --teal-light: #14b8a6;
+            --teal-dark: #0f766e;
+            --cyan: #06b6d4;
+            --sky: #38bdf8;
+            --bg: #f0fdfa;
+            --surface: #ffffff;
+            --surface2: #f8fffe;
+            --border: #ccfbf1;
+            --text: #134e4a;
+            --text2: #0f766e;
+            --muted: #5eead4;
+            --dark: #042f2e;
+            --gold: #f59e0b;
+            --red: #f43f5e;
+            --green: #10b981;
+            --shadow: 0 4px 24px rgba(13,148,136,0.10);
+            --shadow-lg: 0 8px 48px rgba(13,148,136,0.16);
+            --radius: 16px;
+            --radius-sm: 10px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; }
+
+        html { scroll-padding-top: 80px; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ============================
+           SCROLLBAR
+        ============================ */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--border); }
+        ::-webkit-scrollbar-thumb { background: var(--teal); border-radius: 3px; }
+
+        /* ============================
+           NAV
+        ============================ */
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 40px;
+            height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 20px rgba(13,148,136,0.07);
+        }
+        .nav-logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--teal-dark), var(--cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.3px;
+        }
+        .nav-logo span { font-weight: 400; }
+        .nav-links { display: flex; gap: 6px; align-items: center; }
+        .nav-links a {
+            font-size: 13.5px;
+            font-weight: 500;
+            color: var(--text2);
+            text-decoration: none;
+            padding: 7px 16px;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        .nav-links a:hover, .nav-links a.active {
+            background: linear-gradient(135deg, rgba(13,148,136,0.1), rgba(6,182,212,0.1));
+            color: var(--teal-dark);
+        }
+        .nav-actions { display: flex; gap: 10px; align-items: center; }
+        .btn-voice-nav {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            border: 2px solid var(--teal-light);
+            background: white;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; font-size: 16px;
+            transition: all 0.2s;
+            color: var(--teal);
+        }
+        .btn-voice-nav:hover { background: var(--teal); color: white; transform: scale(1.05); }
+        .btn-voice-nav.listening { background: var(--red); border-color: var(--red); color: white; animation: pulse-btn 1s infinite; }
+        @keyframes pulse-btn { 0%,100%{box-shadow:0 0 0 0 rgba(244,63,94,0.4)} 50%{box-shadow:0 0 0 10px rgba(244,63,94,0)} }
+
+        /* ============================
+           HERO
+        ============================ */
+        .hero {
+            background: linear-gradient(135deg, #042f2e 0%, #065f46 40%, #0d9488 70%, #06b6d4 100%);
+            padding: 80px 40px;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -40%;
+            right: -10%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(6,182,212,0.15) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: -20%;
+            left: -5%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(245,158,11,0.08) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        .hero-inner { max-width: 1200px; margin: 0 auto; position: relative; z-index: 1; }
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(32px, 4vw, 52px);
+            color: white;
+            line-height: 1.15;
+            margin-bottom: 16px;
+        }
+        .hero h1 em { font-style: normal; color: var(--sky); }
+        .hero p { color: rgba(255,255,255,0.7); font-size: 16px; margin-bottom: 32px; max-width: 520px; }
+
+        /* Search Bar in Hero */
+        .hero-search {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 20px 24px;
+            border-radius: 20px;
+            max-width: 900px;
+        }
+        .search-field { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 140px; }
+        .search-field label { font-size: 11px; color: rgba(255,255,255,0.6); font-weight: 500; text-transform: uppercase; letter-spacing: 1px; }
+        .search-field input, .search-field select {
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 10px;
+            padding: 10px 14px;
+            color: white;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.2s;
+            width: 100%;
+        }
+        .search-field input::placeholder { color: rgba(255,255,255,0.4); }
+        .search-field input:focus, .search-field select:focus { border-color: var(--sky); background: rgba(255,255,255,0.18); }
+        .search-field select option { background: var(--teal-dark); color: white; }
+        .btn-search {
+            background: linear-gradient(135deg, var(--gold), #fbbf24);
+            color: var(--dark);
+            border: none;
+            padding: 12px 28px;
+            border-radius: 12px;
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+            align-self: flex-end;
+        }
+        .btn-search:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(245,158,11,0.35); }
+
+        /* Stats in hero */
+        .hero-stats { display: flex; gap: 32px; margin-top: 28px; }
+        .hero-stat { color: rgba(255,255,255,0.85); }
+        .hero-stat .num { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: white; }
+        .hero-stat .lbl { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+
+        /* ============================
+           MAIN LAYOUT
+        ============================ */
+        main { max-width: 1200px; margin: 0 auto; padding: 40px 40px 80px; }
+
+        /* ============================
+           SECTION TITLES
+        ============================ */
+        .section-header { margin-bottom: 28px; }
+        .section-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 26px;
+            color: var(--dark);
+            margin-bottom: 4px;
+        }
+        .section-header p { font-size: 14px; color: #64748b; }
+
+        /* ============================
+           TABS
+        ============================ */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            background: white;
+            padding: 5px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            margin-bottom: 32px;
+            width: fit-content;
+        }
+        .tab {
+            padding: 10px 24px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #64748b;
+            cursor: pointer;
+            transition: all 0.25s;
+            border: none;
+            background: transparent;
+            font-family: 'DM Sans', sans-serif;
+        }
+        .tab.active {
+            background: linear-gradient(135deg, var(--teal), var(--cyan));
+            color: white;
+            box-shadow: 0 4px 16px rgba(13,148,136,0.3);
+        }
+        .tab:hover:not(.active) { background: var(--border); color: var(--teal-dark); }
+
+        /* ============================
+           KPI CARDS
+        ============================ */
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 36px; }
+        .kpi-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 22px 20px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.25s;
+            box-shadow: var(--shadow);
+        }
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0; right: 0;
+            width: 80px; height: 80px;
+            background: var(--kpi-color, var(--teal-light));
+            opacity: 0.08;
+            border-radius: 0 0 0 80px;
+        }
+        .kpi-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+        .kpi-icon { font-size: 22px; margin-bottom: 10px; }
+        .kpi-label { font-size: 11px; color: #94a3b8; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+        .kpi-value { font-family: 'Playfair Display', serif; font-size: 30px; font-weight: 700; color: var(--dark); }
+        .kpi-sub { font-size: 12px; color: var(--green); font-weight: 500; margin-top: 4px; }
+
+        /* ============================
+           GRID LAYOUT: FORM + CATALOGUE
+        ============================ */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        /* ============================
+           FORM PANEL
+        ============================ */
+        .form-panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            position: sticky;
+            top: 92px;
+        }
+        .form-panel-header {
+            background: linear-gradient(135deg, var(--teal-dark), var(--teal));
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .form-panel-header h3 { font-family: 'Playfair Display', serif; font-size: 17px; color: white; }
+        .form-panel-body { padding: 24px; }
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 7px; }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            color: var(--text);
+            background: var(--bg);
+            transition: all 0.2s;
+            outline: none;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            border-color: var(--teal-light);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(13,148,136,0.08);
+        }
+        .form-group textarea { resize: vertical; min-height: 80px; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-top: 1px solid var(--border); }
+        .toggle-row label { font-size: 14px; color: var(--text); font-weight: 500; }
+        .toggle {
+            width: 44px; height: 24px;
+            background: #e2e8f0;
+            border-radius: 12px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .toggle.on { background: var(--teal); }
+        .toggle::after {
+            content: '';
+            position: absolute;
+            top: 2px; left: 2px;
+            width: 20px; height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+        }
+        .toggle.on::after { transform: translateX(20px); }
+        .btn-primary {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(135deg, var(--teal), var(--cyan));
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 4px;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(13,148,136,0.3); }
+        .btn-secondary {
+            width: 100%;
+            padding: 11px;
+            background: transparent;
+            color: var(--teal-dark);
+            border: 1.5px solid var(--teal-light);
+            border-radius: var(--radius-sm);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 8px;
+        }
+        .btn-secondary:hover { background: var(--bg); }
+
+        /* ============================
+           CATALOGUE
+        ============================ */
+        .catalogue-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 20px;
+        }
+        .hotel-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .hotel-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: var(--teal-light); }
+        .hotel-img {
+            height: 160px;
+            background: linear-gradient(135deg, var(--teal-dark), var(--cyan));
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+        }
+        .hotel-img-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, transparent 40%, rgba(4,47,46,0.6));
+        }
+        .hotel-badge {
+            position: absolute;
+            top: 12px; right: 12px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        .badge-available { background: rgba(16,185,129,0.9); color: white; }
+        .badge-unavailable { background: rgba(244,63,94,0.9); color: white; }
+        .hotel-price {
+            position: absolute;
+            bottom: 12px; left: 12px;
+            font-family: 'Playfair Display', serif;
+            font-size: 20px;
+            font-weight: 700;
+            color: white;
+        }
+        .hotel-price span { font-size: 12px; font-family: 'DM Sans', sans-serif; font-weight: 400; opacity: 0.8; }
+        .hotel-body { padding: 16px; }
+        .hotel-type { font-size: 11px; color: var(--teal); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+        .hotel-name { font-family: 'Playfair Display', serif; font-size: 16px; color: var(--dark); margin-bottom: 6px; }
+        .hotel-address { font-size: 12.5px; color: #64748b; display: flex; align-items: center; gap: 4px; }
+        .hotel-footer { padding: 12px 16px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .hotel-capacity { font-size: 12px; color: #64748b; display: flex; align-items: center; gap: 4px; }
+        .hotel-actions { display: flex; gap: 6px; }
+        .btn-icon {
+            width: 30px; height: 30px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: white;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 13px;
+            transition: all 0.2s;
+            color: var(--teal-dark);
+        }
+        .btn-icon:hover { background: var(--teal); color: white; border-color: var(--teal); }
+
+        /* ============================
+           MAP SECTION
+        ============================ */
+        #section-map { margin-top: 60px; scroll-margin-top: 90px; }
+        #map-container {
+            height: 480px;
+            border-radius: var(--radius);
+            overflow: hidden;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* ============================
+           RESERVATIONS TABLE
+        ============================ */
+        #section-reservations { margin-top: 60px; scroll-margin-top: 90px; }
+        .table-wrapper {
+            background: white;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        thead { background: linear-gradient(135deg, var(--teal-dark), var(--teal)); }
+        thead th { color: rgba(255,255,255,0.85); padding: 14px 20px; text-align: left; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; }
+        tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
+        tbody tr:last-child { border: none; }
+        tbody tr:hover { background: rgba(13,148,136,0.03); }
+        tbody td { padding: 14px 20px; color: var(--text); }
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .status-confirmed { background: rgba(16,185,129,0.1); color: var(--green); }
+        .status-pending { background: rgba(245,158,11,0.1); color: var(--gold); }
+        .status-cancelled { background: rgba(244,63,94,0.1); color: var(--red); }
+
+        /* ============================
+           RESERVATION FORM
+        ============================ */
+        #section-booking { margin-top: 60px; scroll-margin-top: 90px; }
+        .booking-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        /* ============================
+           AI ASSISTANT
+        ============================ */
+        .ai-fab {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            z-index: 200;
+        }
+        .ai-btn {
+            width: 60px; height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--teal-dark), var(--cyan));
+            border: none;
+            box-shadow: 0 8px 32px rgba(13,148,136,0.4);
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px;
+            transition: all 0.3s;
+            color: white;
+        }
+        .ai-btn:hover { transform: scale(1.1); box-shadow: 0 12px 40px rgba(13,148,136,0.5); }
+        .ai-btn.open { background: linear-gradient(135deg, var(--dark), #0f766e); }
+
+        .ai-window {
+            position: fixed;
+            bottom: 100px;
+            right: 28px;
+            width: 380px;
+            max-height: 520px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(4,47,46,0.2), 0 0 0 1px var(--border);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 199;
+            animation: slideUp 0.3s ease;
+        }
+        .ai-window.open { display: flex; }
+        @keyframes slideUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+        .ai-header {
+            background: linear-gradient(135deg, var(--teal-dark), var(--teal));
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .ai-avatar {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.15);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        .ai-header-text h4 { color: white; font-size: 15px; font-weight: 600; }
+        .ai-header-text p { color: rgba(255,255,255,0.6); font-size: 11px; }
+        .ai-header-actions { margin-left: auto; display: flex; gap: 8px; }
+        .ai-header-btn { background: transparent; border: none; color: rgba(255,255,255,0.7); cursor: pointer; font-size: 14px; padding: 4px; border-radius: 6px; transition: all 0.2s; }
+        .ai-header-btn:hover { color: white; background: rgba(255,255,255,0.1); }
+
+        .ai-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .msg { max-width: 85%; animation: fadeMsg 0.3s ease; }
+        @keyframes fadeMsg { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+        .msg.user { align-self: flex-end; }
+        .msg.bot { align-self: flex-start; }
+        .msg-bubble {
+            padding: 10px 14px;
+            border-radius: 16px;
+            font-size: 13.5px;
+            line-height: 1.55;
+        }
+        .msg.user .msg-bubble { background: linear-gradient(135deg, var(--teal), var(--cyan)); color: white; border-bottom-right-radius: 4px; }
+        .msg.bot .msg-bubble { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+        .msg-time { font-size: 10px; color: #94a3b8; margin-top: 4px; }
+        .msg.user .msg-time { text-align: right; }
+        .ai-suggestions { padding: 8px 16px; display: flex; gap: 6px; flex-wrap: wrap; border-top: 1px solid var(--border); }
+        .suggestion-chip {
+            font-size: 11.5px;
+            padding: 5px 12px;
+            border-radius: 20px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--teal-dark);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'DM Sans', sans-serif;
+            white-space: nowrap;
+        }
+        .suggestion-chip:hover { background: var(--teal); color: white; border-color: var(--teal); }
+        .ai-input-row {
+            padding: 12px 16px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        #ai-input {
+            flex: 1;
+            padding: 10px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 24px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13.5px;
+            outline: none;
+            transition: all 0.2s;
+            background: var(--bg);
+        }
+        #ai-input:focus { border-color: var(--teal-light); background: white; box-shadow: 0 0 0 4px rgba(13,148,136,0.07); }
+        .ai-send-btn, .ai-voice-btn {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 15px;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+        .ai-send-btn { background: linear-gradient(135deg, var(--teal), var(--cyan)); color: white; }
+        .ai-send-btn:hover { transform: scale(1.08); }
+        .ai-voice-btn { background: var(--bg); border: 1.5px solid var(--border); color: var(--teal-dark); }
+        .ai-voice-btn:hover { background: var(--red); color: white; border-color: var(--red); }
+        .ai-voice-btn.listening { background: var(--red); color: white; border-color: var(--red); animation: pulse-btn 1s infinite; }
+
+        /* Typing indicator */
+        .typing-indicator { display: flex; gap: 4px; align-items: center; padding: 10px 14px; }
+        .typing-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: bounce-dot 1.2s infinite; }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes bounce-dot { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-6px)} }
+
+        /* ============================
+           VOICE ASSISTANT OVERLAY
+        ============================ */
+        #voice-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 300;
+            background: rgba(4,47,46,0.85);
+            backdrop-filter: blur(8px);
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 20px;
+        }
+        #voice-overlay.active { display: flex; }
+        .voice-circle {
+            width: 120px; height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--teal), var(--cyan));
+            display: flex; align-items: center; justify-content: center;
+            font-size: 48px;
+            animation: voice-pulse 1.5s ease infinite;
+            box-shadow: 0 0 0 0 rgba(13,148,136,0.5);
+        }
+        @keyframes voice-pulse {
+            0% { box-shadow: 0 0 0 0 rgba(13,148,136,0.5); }
+            70% { box-shadow: 0 0 0 30px rgba(13,148,136,0); }
+            100% { box-shadow: 0 0 0 0 rgba(13,148,136,0); }
+        }
+        .voice-text { color: white; font-size: 18px; font-weight: 300; letter-spacing: 1px; }
+        .voice-close { color: rgba(255,255,255,0.5); font-size: 13px; cursor: pointer; margin-top: 8px; text-decoration: underline; }
+
+        /* ============================
+           TOAST
+        ============================ */
+        .toast-container { position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%); z-index: 400; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; }
+        .toast {
+            background: var(--dark);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-size: 13.5px;
+            font-weight: 500;
+            box-shadow: 0 8px 24px rgba(4,47,46,0.3);
+            animation: toast-in 0.3s ease, toast-out 0.3s ease 2.5s forwards;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .toast.success::before { content: '✅'; }
+        .toast.error::before { content: '❌'; }
+        .toast.info::before { content: 'ℹ️'; }
+        @keyframes toast-in { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+        @keyframes toast-out { to{opacity:0;transform:translateY(-8px)} }
+
+        /* ============================
+           RESPONSIVE
+        ============================ */
+        @media (max-width: 900px) {
+            nav { padding: 0 20px; }
+            .nav-links { display: none; }
+            main { padding: 24px 20px 60px; }
+            .content-grid { grid-template-columns: 1fr; }
+            .form-panel { position: static; }
+            .booking-grid { grid-template-columns: 1fr; }
+            .hero { padding: 48px 20px; }
+            .hero-stats { gap: 20px; }
+            .ai-window { width: calc(100vw - 32px); right: 16px; }
+        }
+
+        /* ============================
+           ANIMATIONS
+        ============================ */
+        .fade-in { animation: fadeIn 0.5s ease both; }
+        @keyframes fadeIn { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.35s ease; }
+
+        /* ============================
+           EMPTY STATE
+        ============================ */
+        .empty-state { text-align: center; padding: 60px 20px; color: #94a3b8; }
+        .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+        .empty-state p { font-size: 15px; }
+
+        /* Price range slider */
+        .range-wrapper { position: relative; }
+        input[type=range] {
+            width: 100%;
+            height: 4px;
+            border-radius: 2px;
+            background: linear-gradient(to right, var(--teal) 0%, var(--teal) 50%, var(--border) 50%);
+            outline: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+            border: none;
+            padding: 0;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px; height: 18px;
+            border-radius: 50%;
+            background: var(--teal);
+            box-shadow: 0 2px 8px rgba(13,148,136,0.4);
+            cursor: pointer;
+        }
+        .range-labels { display: flex; justify-content: space-between; font-size: 11px; color: #94a3b8; margin-top: 5px; }
+    </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+    <div class="nav-logo">FrontOffice <span>Hébergements</span></div>
+    <div class="nav-links">
+        <a href="#section-gestion" class="active" onclick="scrollTo('section-gestion')">Hébergements</a>
+        <a href="#section-map" onclick="scrollTo('section-map')">Carte</a>
+        <a href="#section-reservations" onclick="scrollTo('section-reservations')">Réservations</a>
+        <a href="#section-booking" onclick="scrollTo('section-booking')">Nouvelle réservation</a>
+    </div>
+    <div class="nav-actions">
+        <button class="btn-voice-nav" id="navVoiceBtn" onclick="toggleVoice()" title="Assistant vocal">🎙️</button>
+    </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+    <div class="hero-inner">
+        <h1>Trouvez votre <em>hébergement</em><br>idéal en Tunisie</h1>
+        <p>Gérez, réservez et explorez les meilleures offres d'hébergements premium avec notre plateforme intelligente.</p>
+
+        <div class="hero-search">
+            <div class="search-field">
+                <label>🔍 Destination</label>
+                <input type="text" id="searchInput" placeholder="Tunis, Sousse, Djerba..." oninput="filterHebergements()">
+            </div>
+            <div class="search-field">
+                <label>🏨 Type</label>
+                <select id="typeFilter" onchange="filterHebergements()">
+                    <option value="">Tous les types</option>
+                    <option value="Hotel">Hôtel</option>
+                    <option value="Appartement">Appartement</option>
+                    <option value="Villa">Villa</option>
+                    <option value="Riad">Riad</option>
+                </select>
+            </div>
+            <div class="search-field" style="min-width:180px">
+                <label>💰 Budget max: <span id="budgetVal">1000</span> DT/nuit</label>
+                <input type="range" id="budgetSlider" min="50" max="2000" value="1000" oninput="updateBudget(this.value)">
+                <div class="range-labels"><span>50 DT</span><span>2000 DT</span></div>
+            </div>
+            <div class="search-field">
+                <label>👥 Capacité min</label>
+                <input type="number" id="capFilter" min="1" value="1" style="width:80px" oninput="filterHebergements()">
+            </div>
+            <button class="btn-search" onclick="filterHebergements()">Rechercher</button>
+        </div>
+
+        <div class="hero-stats">
+            <div class="hero-stat"><div class="num" id="statTotal">5</div><div class="lbl">Hébergements</div></div>
+            <div class="hero-stat"><div class="num" id="statDispos">5</div><div class="lbl">Disponibles</div></div>
+            <div class="hero-stat"><div class="num" id="statPrix">286 DT</div><div class="lbl">Prix moyen / nuit</div></div>
+            <div class="hero-stat"><div class="num">3</div><div class="lbl">Villes couvertes</div></div>
+        </div>
+    </div>
+</div>
+
+<!-- MAIN -->
+<main>
+
+    <!-- TABS -->
+    <div class="tabs">
+        <button class="tab active" onclick="showTab('tab-gestion', this)">🏨 Gestion Hébergements</button>
+        <button class="tab" onclick="showTab('tab-reservations', this)">📋 Réservations</button>
+    </div>
+
+    <!-- TAB: GESTION -->
+    <div id="tab-gestion" class="tab-content active">
+
+        <!-- KPIs -->
+        <div class="kpi-grid">
+            <div class="kpi-card" style="--kpi-color: #14b8a6">
+                <div class="kpi-icon">🏨</div>
+                <div class="kpi-label">Total</div>
+                <div class="kpi-value" id="kpiTotal">5</div>
+                <div class="kpi-sub">hébergements</div>
+            </div>
+            <div class="kpi-card" style="--kpi-color: #10b981">
+                <div class="kpi-icon">✅</div>
+                <div class="kpi-label">Disponibles</div>
+                <div class="kpi-value" id="kpiDispos">5</div>
+                <div class="kpi-sub">prêts à réserver</div>
+            </div>
+            <div class="kpi-card" style="--kpi-color: #f59e0b">
+                <div class="kpi-icon">💰</div>
+                <div class="kpi-label">Prix moyen</div>
+                <div class="kpi-value" id="kpiPrix">286 DT</div>
+                <div class="kpi-sub">par nuit</div>
+            </div>
+            <div class="kpi-card" style="--kpi-color: #06b6d4">
+                <div class="kpi-icon">⭐</div>
+                <div class="kpi-label">Note moy.</div>
+                <div class="kpi-value">4.7</div>
+                <div class="kpi-sub">satisfaction client</div>
+            </div>
+        </div>
+
+        <!-- Content Grid -->
+        <div id="section-gestion" class="content-grid">
+
+            <!-- Form Panel -->
+            <div class="form-panel">
+                <div class="form-panel-header">
+                    <span style="font-size:18px">🏨</span>
+                    <h3 id="formTitle">Ajouter un hébergement</h3>
+                </div>
+                <div class="form-panel-body">
+                    <input type="hidden" id="editId">
+                    <div class="form-group">
+                        <label>Nom de l'hébergement</label>
+                        <input type="text" id="fNom" placeholder="Ex: Hotel Paradise">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Type</label>
+                            <select id="fType">
+                                <option value="Hotel">Hôtel</option>
+                                <option value="Appartement">Appartement</option>
+                                <option value="Villa">Villa</option>
+                                <option value="Riad">Riad</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Capacité (pers.)</label>
+                            <input type="number" id="fCapacite" min="1" value="2">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Adresse</label>
+                        <input type="text" id="fAdresse" placeholder="Ex: Centre ville Tunis">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Prix / nuit (DT)</label>
+                            <input type="number" id="fPrix" min="0" step="0.5" placeholder="Ex: 180">
+                        </div>
+                        <div class="form-group">
+                            <label>Note (/ 5)</label>
+                            <input type="number" id="fNote" min="1" max="5" step="0.1" value="4.5">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="fDesc" placeholder="Décrivez l'hébergement..."></textarea>
+                    </div>
+                    <div class="toggle-row">
+                        <label>Disponible</label>
+                        <div class="toggle on" id="fDispo" onclick="this.classList.toggle('on')"></div>
+                    </div>
+                    <button class="btn-primary" onclick="saveHebergement()">💾 Enregistrer</button>
+                    <button class="btn-secondary" onclick="resetForm()">↩️ Réinitialiser</button>
+                </div>
+            </div>
+
+            <!-- Catalogue -->
+            <div>
+                <div class="section-header">
+                    <h2>Catalogue Hébergements</h2>
+                    <p id="catalogueCount">5 hébergements trouvés</p>
+                </div>
+                <div class="catalogue-grid" id="catalogue"></div>
+            </div>
+        </div>
+
+        <!-- MAP -->
+        <div id="section-map" style="margin-top:48px">
+            <div class="section-header">
+                <h2>🗺️ Carte des hébergements</h2>
+                <p>Localisez tous les hébergements sur la carte interactive</p>
+            </div>
+            <div id="map-container"></div>
+        </div>
+
+    </div>
+
+    <!-- TAB: RESERVATIONS -->
+    <div id="tab-reservations" class="tab-content">
+
+        <div id="section-booking" style="margin-bottom:40px">
+            <div class="section-header">
+                <h2>➕ Créer une réservation</h2>
+                <p>Remplissez le formulaire pour ajouter une nouvelle réservation</p>
+            </div>
+            <div class="booking-grid">
+                <div class="form-panel" style="position:static">
+                    <div class="form-panel-header">
+                        <span style="font-size:18px">📅</span>
+                        <h3>Détails de la réservation</h3>
+                    </div>
+                    <div class="form-panel-body">
+                        <div class="form-group">
+                            <label>Hébergement</label>
+                            <select id="rHeberg" onchange="calcPrice()">
+                                <option value="">Sélectionner...</option>
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Date début</label>
+                                <input type="date" id="rDateDebut" onchange="calcPrice()">
+                            </div>
+                            <div class="form-group">
+                                <label>Date fin</label>
+                                <input type="date" id="rDateFin" onchange="calcPrice()">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Nb personnes</label>
+                                <input type="number" id="rPersonnes" min="1" value="1" onchange="calcPrice()">
+                            </div>
+                            <div class="form-group">
+                                <label>Statut</label>
+                                <select id="rStatut">
+                                    <option value="Confirmée">Confirmée</option>
+                                    <option value="En attente">En attente</option>
+                                    <option value="Annulée">Annulée</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="kpi-card" style="--kpi-color:#f59e0b; margin-bottom:16px">
+                            <div class="kpi-label">Prix total estimé</div>
+                            <div class="kpi-value" id="prixTotal" style="font-size:22px">— DT</div>
+                            <div class="kpi-sub" id="nuitCalc"></div>
+                        </div>
+                        <button class="btn-primary" onclick="saveReservation()">📋 Créer la réservation</button>
+                    </div>
+                </div>
+                <div>
+                    <div class="section-header"><h2>Historique</h2><p>Toutes vos réservations récentes</p></div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead><tr><th>ID</th><th>Hébergement</th><th>Période</th><th>Prix total</th><th>Statut</th><th>Actions</th></tr></thead>
+                            <tbody id="reservTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</main>
+
+<!-- AI ASSISTANT FAB -->
+<div class="ai-fab">
+    <div class="ai-window" id="aiWindow">
+        <div class="ai-header">
+            <div class="ai-avatar">🤖</div>
+            <div class="ai-header-text">
+                <h4>Assistant FrontOffice</h4>
+                <p>Powered by Claude AI · En ligne</p>
+            </div>
+            <div class="ai-header-actions">
+                <button class="ai-header-btn" onclick="clearChat()" title="Effacer">🗑️</button>
+                <button class="ai-header-btn" onclick="toggleAI()" title="Fermer">✕</button>
+            </div>
+        </div>
+        <div class="ai-messages" id="aiMessages"></div>
+        <div class="ai-suggestions" id="aiSuggestions">
+            <span class="suggestion-chip" onclick="askSuggestion(this)">Hébergements disponibles ?</span>
+            <span class="suggestion-chip" onclick="askSuggestion(this)">Meilleur rapport qualité/prix</span>
+            <span class="suggestion-chip" onclick="askSuggestion(this)">Comment réserver ?</span>
+            <span class="suggestion-chip" onclick="askSuggestion(this)">Hôtels à Tunis</span>
+        </div>
+        <div class="ai-input-row">
+            <input type="text" id="ai-input" placeholder="Posez votre question..." onkeydown="if(e.key==='Enter')sendAI()">
+            <button class="ai-voice-btn" id="aiVoiceBtn" onclick="startAIVoice()" title="Parler">🎙️</button>
+            <button class="ai-send-btn" onclick="sendAI()">➤</button>
+        </div>
+    </div>
+    <button class="ai-btn" id="aiFab" onclick="toggleAI()">🤖</button>
+</div>
+
+<!-- VOICE OVERLAY -->
+<div id="voice-overlay">
+    <div class="voice-circle">🎙️</div>
+    <div class="voice-text" id="voiceText">Je vous écoute...</div>
+    <div class="voice-close" onclick="stopVoice()">Annuler</div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+    // =============================================
+    // DATA
+    // =============================================
+    let hebergements = [
+        { id: 1, nom: 'Hotel Paradise', type: 'Hotel', adresse: 'Centre ville Tunis', prix: 180, capacite: 2, disponible: true, note: 4.8, desc: 'Hôtel de luxe au cœur de Tunis.', lat: 36.8065, lng: 10.1815 },
+        { id: 123456, nom: 'Hotel Residence Foch', type: 'Hotel', adresse: 'Avenue Habib Bourguiba, Tunis', prix: 250, capacite: 4, disponible: true, note: 4.6, desc: 'Résidence hôtelière haut de gamme.', lat: 36.8090, lng: 10.1800 },
+        { id: 123458, nom: 'Hotel Paradise Deluxe', type: 'Hotel', adresse: 'Sidi Bou Said', prix: 380, capacite: 3, disponible: true, note: 4.9, desc: 'Vue imprenable sur la mer.', lat: 36.8688, lng: 10.3416 },
+        { id: 123459, nom: 'Villa Jasmin', type: 'Villa', adresse: 'La Marsa, Tunis', prix: 420, capacite: 8, disponible: true, note: 4.7, desc: 'Grande villa avec piscine privée.', lat: 36.8818, lng: 10.3200 },
+        { id: 123460, nom: 'Riad El Assel', type: 'Riad', adresse: 'Médina de Tunis', prix: 200, capacite: 2, disponible: true, note: 4.5, desc: 'Riad traditionnel rénové avec patio.', lat: 36.7975, lng: 10.1720 },
+    ];
+
+    let reservations = [
+        { id: 1, hebId: 1, debut: '2026-05-01', fin: '2026-05-05', prix: 720, statut: 'Confirmée', personnes: 2 },
+        { id: 2, hebId: 1, debut: '2026-05-01', fin: '2026-05-05', prix: 720, statut: 'Confirmée', personnes: 2 },
+        { id: 3, hebId: 1, debut: '2026-05-01', fin: '2026-05-05', prix: 720, statut: 'Confirmée', personnes: 2 },
+        { id: 4, hebId: 1, debut: '2026-05-01', fin: '2026-05-05', prix: 720, statut: 'Confirmée', personnes: 2 },
+        { id: 5, hebId: 123459, debut: '2026-04-16', fin: '2026-04-24', prix: 3360, statut: 'En attente', personnes: 4 },
+    ];
+
+    let filteredH = [...hebergements];
+    let map, markers = [];
+    let aiOpen = false;
+    let chatHistory = [];
+    let recognition = null;
+    let voiceTarget = null; // 'nav' | 'ai'
+
+    const EMOJI = { Hotel: '🏨', Villa: '🏡', Appartement: '🏢', Riad: '🕌' };
+
+    // =============================================
+    // TABS
+    // =============================================
+    function showTab(id, btn) {
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        btn.classList.add('active');
+        if (id === 'tab-reservations') populateHebSelect();
+    }
+
+    // =============================================
+    // FILTERS
+    // =============================================
+    function updateBudget(v) {
+        document.getElementById('budgetVal').textContent = v;
+        const pct = (v - 50) / (2000 - 50) * 100;
+        document.getElementById('budgetSlider').style.background =
+            `linear-gradient(to right, var(--teal) 0%, var(--teal) ${pct}%, var(--border) ${pct}%)`;
+        filterHebergements();
+    }
+
+    function filterHebergements() {
+        const q = (document.getElementById('searchInput').value || '').toLowerCase();
+        const type = document.getElementById('typeFilter').value;
+        const budget = parseFloat(document.getElementById('budgetSlider').value);
+        const cap = parseInt(document.getElementById('capFilter').value) || 1;
+
+        filteredH = hebergements.filter(h =>
+            (!q || h.nom.toLowerCase().includes(q) || h.adresse.toLowerCase().includes(q)) &&
+            (!type || h.type === type) &&
+            h.prix <= budget &&
+            h.capacite >= cap
+        );
+        renderCatalogue();
+        updateKPIs();
+        updateMapMarkers();
+    }
+
+    // =============================================
+    // RENDER CATALOGUE
+    // =============================================
+    function renderCatalogue() {
+        const el = document.getElementById('catalogue');
+        document.getElementById('catalogueCount').textContent = `${filteredH.length} hébergement${filteredH.length>1?'s':''} trouvé${filteredH.length>1?'s':''}`;
+        if (!filteredH.length) {
+            el.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><div class="icon">🔍</div><p>Aucun hébergement ne correspond à vos critères.</p></div>';
+            return;
+        }
+        el.innerHTML = filteredH.map(h => `
+    <div class="hotel-card fade-in" onclick="selectCard(${h.id})">
+      <div class="hotel-img" style="background:linear-gradient(135deg,${colorFor(h.type)})">
+        <span>${EMOJI[h.type] || '🏨'}</span>
+        <div class="hotel-img-overlay"></div>
+        <span class="hotel-badge ${h.disponible ? 'badge-available' : 'badge-unavailable'}">
+          ${h.disponible ? '✓ Disponible' : '✗ Indisponible'}
+        </span>
+        <div class="hotel-price">${h.prix} DT <span>/ nuit</span></div>
+      </div>
+      <div class="hotel-body">
+        <div class="hotel-type">${h.type}</div>
+        <div class="hotel-name">${h.nom}</div>
+        <div class="hotel-address">📍 ${h.adresse}</div>
+        <div style="margin-top:8px;font-size:12px;color:#94a3b8">${h.desc}</div>
+      </div>
+      <div class="hotel-footer">
+        <div class="hotel-capacity">👥 ${h.capacite} pers. &nbsp;⭐ ${h.note}</div>
+        <div class="hotel-actions">
+          <button class="btn-icon" onclick="editH(${h.id},event)" title="Modifier">✏️</button>
+          <button class="btn-icon" onclick="deleteH(${h.id},event)" title="Supprimer">🗑️</button>
+          <button class="btn-icon" onclick="showOnMap(${h.id},event)" title="Voir sur carte">🗺️</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+    }
+
+    function colorFor(type) {
+        const c = { Hotel:'#0f766e,#14b8a6', Villa:'#065f46,#10b981', Appartement:'#1e3a5f,#38bdf8', Riad:'#78350f,#f59e0b' };
+        return c[type] || '#0f766e,#06b6d4';
+    }
+
+    // =============================================
+    // UPDATE KPIs
+    // =============================================
+    function updateKPIs() {
+        const dispos = hebergements.filter(h => h.disponible).length;
+        const avgPrix = hebergements.length ? Math.round(hebergements.reduce((a,h)=>a+h.prix,0)/hebergements.length) : 0;
+        document.getElementById('kpiTotal').textContent = hebergements.length;
+        document.getElementById('kpiDispos').textContent = dispos;
+        document.getElementById('kpiPrix').textContent = avgPrix + ' DT';
+        document.getElementById('statTotal').textContent = hebergements.length;
+        document.getElementById('statDispos').textContent = dispos;
+        document.getElementById('statPrix').textContent = avgPrix + ' DT';
+    }
+
+    // =============================================
+    // FORM - HEBERGEMENT
+    // =============================================
+    function selectCard(id) {
+        editH(id, { stopPropagation: ()=>{} });
+        document.querySelector('.form-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function editH(id, e) {
+        e.stopPropagation();
+        const h = hebergements.find(x=>x.id===id);
+        if (!h) return;
+        document.getElementById('editId').value = h.id;
+        document.getElementById('fNom').value = h.nom;
+        document.getElementById('fType').value = h.type;
+        document.getElementById('fAdresse').value = h.adresse;
+        document.getElementById('fPrix').value = h.prix;
+        document.getElementById('fCapacite').value = h.capacite;
+        document.getElementById('fNote').value = h.note;
+        document.getElementById('fDesc').value = h.desc || '';
+        const tog = document.getElementById('fDispo');
+        tog.classList.toggle('on', h.disponible);
+        document.getElementById('formTitle').textContent = 'Modifier l\'hébergement';
+    }
+
+    function saveHebergement() {
+        const nom = document.getElementById('fNom').value.trim();
+        const prix = parseFloat(document.getElementById('fPrix').value);
+        if (!nom || isNaN(prix)) { toast('Remplissez le nom et le prix.', 'error'); return; }
+        const editId = document.getElementById('editId').value;
+        const data = {
+            nom, prix,
+            type: document.getElementById('fType').value,
+            adresse: document.getElementById('fAdresse').value,
+            capacite: parseInt(document.getElementById('fCapacite').value) || 1,
+            note: parseFloat(document.getElementById('fNote').value) || 4.5,
+            desc: document.getElementById('fDesc').value,
+            disponible: document.getElementById('fDispo').classList.contains('on'),
+        };
+        if (editId) {
+            const i = hebergements.findIndex(h=>h.id==editId);
+            hebergements[i] = { ...hebergements[i], ...data };
+            toast('Hébergement mis à jour ✨', 'success');
+        } else {
+            data.id = Date.now();
+            data.lat = 36.8 + (Math.random()-0.5)*0.1;
+            data.lng = 10.2 + (Math.random()-0.5)*0.1;
+            hebergements.push(data);
+            toast('Hébergement ajouté ! 🎉', 'success');
+        }
+        resetForm();
+        filteredH = [...hebergements];
+        renderCatalogue();
+        updateKPIs();
+        initMap();
+    }
+
+    function deleteH(id, e) {
+        e.stopPropagation();
+        hebergements = hebergements.filter(h=>h.id!==id);
+        filteredH = filteredH.filter(h=>h.id!==id);
+        renderCatalogue();
+        updateKPIs();
+        initMap();
+        toast('Hébergement supprimé', 'info');
+    }
+
+    function resetForm() {
+        document.getElementById('editId').value = '';
+        ['fNom','fAdresse','fPrix','fDesc'].forEach(id => document.getElementById(id).value='');
+        document.getElementById('fCapacite').value = 2;
+        document.getElementById('fNote').value = 4.5;
+        document.getElementById('fDispo').classList.add('on');
+        document.getElementById('formTitle').textContent = 'Ajouter un hébergement';
+    }
+
+    // =============================================
+    // MAP
+    // =============================================
+    function initMap() {
+        if (!map) {
+            map = L.map('map-container').setView([36.82, 10.17], 11);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors',
+                maxZoom: 19
+            }).addTo(map);
+        }
+        markers.forEach(m => m.remove());
+        markers = [];
+        hebergements.forEach(h => {
+            if (!h.lat || !h.lng) return;
+            const icon = L.divIcon({
+                html: `<div style="background:linear-gradient(135deg,#0d9488,#06b6d4);color:white;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:600;white-space:nowrap;box-shadow:0 4px 12px rgba(13,148,136,0.4);border:2px solid white">${EMOJI[h.type]||'🏨'} ${h.nom}</div>`,
+                className: '', iconAnchor: [0, 0]
+            });
+            const marker = L.marker([h.lat, h.lng], { icon })
+                .addTo(map)
+                .bindPopup(`
+        <div style="font-family:'DM Sans',sans-serif;padding:4px;min-width:180px">
+          <strong style="font-size:15px;color:#0f766e">${h.nom}</strong><br>
+          <span style="color:#64748b;font-size:12px">${h.type} · ${h.adresse}</span><br>
+          <span style="color:#f59e0b;font-weight:600;font-size:14px">${h.prix} DT/nuit</span><br>
+          <span style="${h.disponible?'color:#10b981':'color:#f43f5e'};font-size:12px">
+            ${h.disponible?'✓ Disponible':'✗ Indisponible'}
+          </span><br>
+          <span style="color:#94a3b8;font-size:11px">⭐ ${h.note}/5 · 👥 ${h.capacite} pers.</span>
+        </div>
+      `);
+            markers.push(marker);
+        });
+    }
+
+    function updateMapMarkers() { initMap(); }
+
+    function showOnMap(id, e) {
+        e.stopPropagation();
+        const h = hebergements.find(x=>x.id===id);
+        if (!h || !h.lat) return;
+        // Switch to tab
+        document.getElementById('tab-gestion').classList.add('active');
+        document.getElementById('section-map').scrollIntoView({ behavior:'smooth' });
+        setTimeout(() => {
+            map.setView([h.lat, h.lng], 15);
+            markers.forEach(m => { if (m.getLatLng().lat === h.lat) m.openPopup(); });
+        }, 400);
+    }
+
+    // =============================================
+    // RESERVATIONS
+    // =============================================
+    function populateHebSelect() {
+        const sel = document.getElementById('rHeberg');
+        sel.innerHTML = '<option value="">Sélectionner...</option>' +
+            hebergements.map(h => `<option value="${h.id}">${h.nom} (${h.prix} DT/nuit)</option>`).join('');
+    }
+
+    function calcPrice() {
+        const hId = document.getElementById('rHeberg').value;
+        const d1 = document.getElementById('rDateDebut').value;
+        const d2 = document.getElementById('rDateFin').value;
+        const el = document.getElementById('prixTotal');
+        const sub = document.getElementById('nuitCalc');
+        if (!hId || !d1 || !d2) { el.textContent = '— DT'; sub.textContent = ''; return; }
+        const h = hebergements.find(x=>x.id==hId);
+        const nuits = Math.round((new Date(d2)-new Date(d1))/(86400000));
+        if (nuits <= 0) { el.textContent = '— DT'; sub.textContent = 'Dates invalides'; return; }
+        const total = nuits * h.prix;
+        el.textContent = total.toFixed(0) + ' DT';
+        sub.textContent = `${nuits} nuit${nuits>1?'s':''} × ${h.prix} DT`;
+    }
+
+    function saveReservation() {
+        const hId = document.getElementById('rHeberg').value;
+        const d1 = document.getElementById('rDateDebut').value;
+        const d2 = document.getElementById('rDateFin').value;
+        if (!hId || !d1 || !d2) { toast('Remplissez tous les champs', 'error'); return; }
+        const h = hebergements.find(x=>x.id==hId);
+        const nuits = Math.round((new Date(d2)-new Date(d1))/(86400000));
+        if (nuits <= 0) { toast('Dates invalides', 'error'); return; }
+        reservations.push({
+            id: reservations.length + 1,
+            hebId: parseInt(hId),
+            debut: d1, fin: d2,
+            prix: nuits * h.prix,
+            statut: document.getElementById('rStatut').value,
+            personnes: parseInt(document.getElementById('rPersonnes').value) || 1
+        });
+        renderReservations();
+        toast('Réservation créée ! 🎉', 'success');
+    }
+
+    function renderReservations() {
+        const tbody = document.getElementById('reservTable');
+        if (!reservations.length) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:40px;color:#94a3b8">Aucune réservation</td></tr>';
+            return;
+        }
+        tbody.innerHTML = reservations.map(r => {
+            const h = hebergements.find(x=>x.id===r.hebId);
+            const cls = r.statut==='Confirmée' ? 'status-confirmed' : r.statut==='En attente' ? 'status-pending' : 'status-cancelled';
+            return `<tr>
+      <td><strong>#${r.id}</strong></td>
+      <td>${h ? h.nom : '#'+r.hebId}</td>
+      <td style="font-size:12px;color:#64748b">${r.debut} → ${r.fin}</td>
+      <td><strong>${r.prix.toFixed(0)} DT</strong></td>
+      <td><span class="status-badge ${cls}">${r.statut}</span></td>
+      <td>
+        <button class="btn-icon" onclick="deleteReserv(${r.id})" title="Supprimer">🗑️</button>
+      </td>
+    </tr>`;
+        }).join('');
+    }
+
+    function deleteReserv(id) {
+        reservations = reservations.filter(r=>r.id!==id);
+        renderReservations();
+        toast('Réservation supprimée', 'info');
+    }
+
+    // =============================================
+    // AI ASSISTANT
+    // =============================================
+    function toggleAI() {
+        aiOpen = !aiOpen;
+        document.getElementById('aiWindow').classList.toggle('open', aiOpen);
+        document.getElementById('aiFab').classList.toggle('open', aiOpen);
+        if (aiOpen && !chatHistory.length) {
+            addBotMsg("Bonjour ! 👋 Je suis votre assistant FrontOffice. Je connais tous vos hébergements et réservations. Comment puis-je vous aider ?");
+        }
+    }
+
+    function clearChat() {
+        chatHistory = [];
+        document.getElementById('aiMessages').innerHTML = '';
+        addBotMsg("Chat réinitialisé. Comment puis-je vous aider ?");
+    }
+
+    function askSuggestion(el) {
+        document.getElementById('ai-input').value = el.textContent;
+        sendAI();
+    }
+
+    function addBotMsg(text) {
+        const container = document.getElementById('aiMessages');
+        const div = document.createElement('div');
+        div.className = 'msg bot';
+        div.innerHTML = `<div class="msg-bubble">${text}</div><div class="msg-time">${new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</div>`;
+        container.appendChild(div);
+        container.scrollTop = container.scrollHeight;
+    }
+
+    function addUserMsg(text) {
+        const container = document.getElementById('aiMessages');
+        const div = document.createElement('div');
+        div.className = 'msg user';
+        div.innerHTML = `<div class="msg-bubble">${text}</div><div class="msg-time">${new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</div>`;
+        container.appendChild(div);
+        container.scrollTop = container.scrollHeight;
+    }
+
+    function showTyping() {
+        const container = document.getElementById('aiMessages');
+        const div = document.createElement('div');
+        div.className = 'msg bot'; div.id = 'typing';
+        div.innerHTML = `<div class="msg-bubble"><div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div>`;
+        container.appendChild(div);
+        container.scrollTop = container.scrollHeight;
+    }
+
+    function hideTyping() {
+        const t = document.getElementById('typing');
+        if (t) t.remove();
+    }
+
+    async function sendAI() {
+        const input = document.getElementById('ai-input');
+        const text = input.value.trim();
+        if (!text) return;
+        input.value = '';
+        addUserMsg(text);
+        chatHistory.push({ role: 'user', content: text });
+        showTyping();
+
+        // Build context about current data
+        const ctx = buildContext();
+
+        try {
+            const resp = await fetch('https://api.anthropic.com/v1/messages', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    model: 'claude-sonnet-4-20250514',
+                    max_tokens: 1000,
+                    system: `Tu es un assistant intelligent pour la plateforme FrontOffice Hébergements Premium, une application de gestion d'hébergements en Tunisie.
+
+DONNÉES ACTUELLES:
+${ctx}
+
+Tu réponds en français, de façon concise et utile. Tu peux :
+- Donner des informations sur les hébergements disponibles
+- Suggérer des hébergements selon les préférences
+- Expliquer comment utiliser l'application
+- Calculer des prix de réservation
+- Donner des conseils sur les destinations tunisiennes
+- Analyser les réservations existantes
+
+Réponds toujours en HTML simple (pas de markdown). Utilise des <strong> et des <br> pour la mise en forme.`,
+                    messages: chatHistory
+                })
+            });
+            hideTyping();
+            const data = await resp.json();
+            const reply = data.content?.map(c=>c.text||'').join('') || "Désolé, je n'ai pas pu répondre.";
+            chatHistory.push({ role: 'assistant', content: reply });
+            addBotMsg(reply);
+            speakResponse(reply.replace(/<[^>]+>/g, ''));
+        } catch(err) {
+            hideTyping();
+            // Fallback local
+            const reply = localAI(text);
+            chatHistory.push({ role: 'assistant', content: reply });
+            addBotMsg(reply);
+            speakResponse(reply.replace(/<[^>]+>/g, ''));
+        }
+    }
+
+    function buildContext() {
+        const disponibles = hebergements.filter(h=>h.disponible);
+        return `
+Hébergements (${hebergements.length} total, ${disponibles.length} disponibles):
+${hebergements.map(h=>`- ${h.nom} (${h.type}, ${h.adresse}) : ${h.prix} DT/nuit, capacité ${h.capacite}, ${h.disponible?'disponible':'indisponible'}, note ${h.note}/5`).join('\n')}
+
+Réservations (${reservations.length} total):
+${reservations.map(r=>{const h=hebergements.find(x=>x.id===r.hebId); return `- Réserv.#${r.id}: ${h?h.nom:'?'}, ${r.debut}→${r.fin}, ${r.prix} DT, ${r.statut}`;}).join('\n')}
+  `;
+    }
+
+    function localAI(q) {
+        const ql = q.toLowerCase();
+        const dispos = hebergements.filter(h=>h.disponible);
+        if (ql.includes('disponible')) return `Il y a actuellement <strong>${dispos.length} hébergements disponibles</strong> :<br>${dispos.map(h=>`• ${h.nom} — ${h.prix} DT/nuit`).join('<br>')}`;
+        if (ql.includes('pas cher') || ql.includes('budget')) {
+            const sorted = [...hebergements].sort((a,b)=>a.prix-b.prix);
+            return `Le moins cher est <strong>${sorted[0].nom}</strong> à <strong>${sorted[0].prix} DT/nuit</strong>. Ensuite ${sorted[1].nom} à ${sorted[1].prix} DT.`;
+        }
+        if (ql.includes('réserver') || ql.includes('comment')) return `Pour réserver :<br>1. Allez dans l'onglet <strong>Réservations</strong><br>2. Choisissez l'hébergement<br>3. Sélectionnez vos dates<br>4. Cliquez sur <strong>Créer la réservation</strong>`;
+        if (ql.includes('tunis')) return `Nous avons <strong>${hebergements.filter(h=>h.adresse.includes('Tunis')).length} hébergements à Tunis</strong>. Le plus populaire est l'Hotel Paradise à 180 DT/nuit.`;
+        return `Je suis votre assistant FrontOffice ! Actuellement vous avez <strong>${hebergements.length} hébergements</strong> et <strong>${reservations.length} réservations</strong>. Que souhaitez-vous savoir ?`;
+    }
+
+    // =============================================
+    // VOICE
+    // =============================================
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    function toggleVoice() {
+        voiceTarget = 'nav';
+        startListening();
+    }
+
+    function startAIVoice() {
+        if (!aiOpen) toggleAI();
+        voiceTarget = 'ai';
+        startListening();
+    }
+
+    function startListening() {
+        if (!SpeechRecognition) { toast("Reconnaissance vocale non supportée sur ce navigateur", 'error'); return; }
+        if (recognition) { recognition.stop(); return; }
+        recognition = new SpeechRecognition();
+        recognition.lang = 'fr-FR';
+        recognition.continuous = false;
+        recognition.interimResults = true;
+
+        document.getElementById('voice-overlay').classList.add('active');
+        document.getElementById('navVoiceBtn').classList.add('listening');
+        document.getElementById('aiVoiceBtn').classList.add('listening');
+
+        recognition.onresult = e => {
+            const transcript = Array.from(e.results).map(r=>r[0].transcript).join('');
+            document.getElementById('voiceText').textContent = `"${transcript}"`;
+            if (e.results[0].isFinal) {
+                stopVoice();
+                if (voiceTarget === 'ai') {
+                    document.getElementById('ai-input').value = transcript;
+                    sendAI();
+                } else {
+                    document.getElementById('searchInput').value = transcript;
+                    filterHebergements();
+                    toast(`Recherche : "${transcript}"`, 'info');
+                }
+            }
+        };
+        recognition.onerror = () => stopVoice();
+        recognition.onend = () => stopVoice();
+        recognition.start();
+    }
+
+    function stopVoice() {
+        if (recognition) { recognition.stop(); recognition = null; }
+        document.getElementById('voice-overlay').classList.remove('active');
+        document.getElementById('voiceText').textContent = "Je vous écoute...";
+        document.getElementById('navVoiceBtn').classList.remove('listening');
+        document.getElementById('aiVoiceBtn').classList.remove('listening');
+    }
+
+    function speakResponse(text) {
+        if (!window.speechSynthesis || text.length > 300) return;
+        const short = text.substring(0, 200);
+        const utt = new SpeechSynthesisUtterance(short);
+        utt.lang = 'fr-FR';
+        utt.rate = 1.05;
+        utt.pitch = 1;
+        const voices = speechSynthesis.getVoices();
+        const frVoice = voices.find(v => v.lang.startsWith('fr'));
+        if (frVoice) utt.voice = frVoice;
+        speechSynthesis.cancel();
+        speechSynthesis.speak(utt);
+    }
+
+    // =============================================
+    // TOAST
+    // =============================================
+    function toast(msg, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        el.className = `toast ${type}`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => el.remove(), 3000);
+    }
+
+    // =============================================
+    // NAV SCROLL
+    // =============================================
+    function scrollTo(id) {
+        const el = document.getElementById(id);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Active nav on scroll
+    window.addEventListener('scroll', () => {
+        const links = document.querySelectorAll('.nav-links a');
+        const sections = ['section-gestion','section-map','section-reservations','section-booking'];
+        let current = '';
+        sections.forEach(id => {
+            const el = document.getElementById(id);
+            if (el && el.getBoundingClientRect().top < 100) current = id;
+        });
+        links.forEach(a => {
+            a.classList.toggle('active', a.getAttribute('href') === '#'+current);
+        });
+    });
+
+    // Fix AI input
+    document.getElementById('ai-input').addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') sendAI();
+    });
+
+    // =============================================
+    // INIT
+    // =============================================
+    window.addEventListener('load', () => {
+        renderCatalogue();
+        renderReservations();
+        updateKPIs();
+        setTimeout(initMap, 200);
+        speechSynthesis.getVoices(); // preload voices
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="controllers.FrontOfficeController"
+            styleClass="root-bg">
+
+    <top>
+        <VBox fx:id="heroPane" spacing="16" styleClass="hero-pane">
+            <padding>
+                <Insets top="20" right="25" bottom="20" left="25"/>
+            </padding>
+
+            <Label text="%app.title" styleClass="hero-title"/>
+
+            <HBox spacing="12" alignment="CENTER_LEFT">
+                <TextField fx:id="tfRecherche"
+                           promptText="%search.placeholder"
+                           HBox.hgrow="ALWAYS"
+                           styleClass="premium-search"/>
+
+                <ComboBox fx:id="cbTypeFilter" prefWidth="180" promptText="%filter.all" styleClass="premium-combo"/>
+
+                <VBox spacing="3">
+                    <Label text="%filter.budgetMax" styleClass="form-label"/>
+                    <Slider fx:id="sliderBudget" min="50" max="2000" value="1000" prefWidth="180"/>
+                </VBox>
+
+                <Label fx:id="lblBudgetValue" text="1000 DT" styleClass="budget-label"/>
+
+                <VBox spacing="3">
+                    <Label text="%filter.capacityMin" styleClass="form-label"/>
+                    <Spinner fx:id="spCapaciteMin" prefWidth="90"/>
+                </VBox>
+
+                <CheckBox fx:id="chkDisponibleOnly" text="%filter.availableOnly" styleClass="premium-check"/>
+                <ComboBox fx:id="cbSort" prefWidth="180" promptText="%sort.nameAZ" styleClass="premium-combo"/>
+                <Button text="%button.reset" onAction="#reinitialiserFiltres" styleClass="ghost-btn"/>
+
+                <MenuButton text="%language.button" styleClass="ghost-btn">
+                    <items>
+                        <MenuItem text="%lang.fr" onAction="#switchToFrench"/>
+                        <MenuItem text="%lang.en" onAction="#switchToEnglish"/>
+                        <MenuItem text="%lang.ar" onAction="#switchToArabic"/>
+                    </items>
+                </MenuButton>
+            </HBox>
+        </VBox>
+    </top>
+
+    <center>
+        <TabPane tabClosingPolicy="UNAVAILABLE" styleClass="premium-tabs">
+            <tabs>
+
+                <Tab text="%tab.management">
+                    <ScrollPane fitToWidth="true"
+                                fitToHeight="false"
+                                pannable="true"
+                                vbarPolicy="AS_NEEDED"
+                                hbarPolicy="NEVER"
+                                styleClass="page-scroll">
+                        <content>
+                            <SplitPane dividerPositions="0.34,0.68">
+                                <items>
+
+                                    <VBox spacing="16" styleClass="panel-card">
+                                        <padding>
+                                            <Insets top="18" right="18" bottom="18" left="18"/>
+                                        </padding>
+
+                                        <HBox spacing="10">
+                                            <VBox spacing="4" styleClass="stat-box" HBox.hgrow="ALWAYS">
+                                                <Label text="%stats.total" styleClass="stat-title"/>
+                                                <Label fx:id="lblStatsTotal" text="0" styleClass="stat-value"/>
+                                            </VBox>
+
+                                            <VBox spacing="4" styleClass="stat-box" HBox.hgrow="ALWAYS">
+                                                <Label text="%stats.available" styleClass="stat-title"/>
+                                                <Label fx:id="lblStatsDisponibles" text="0" styleClass="stat-value"/>
+                                            </VBox>
+
+                                            <VBox spacing="4" styleClass="stat-box" HBox.hgrow="ALWAYS">
+                                                <Label text="%stats.avgPrice" styleClass="stat-title"/>
+                                                <Label fx:id="lblStatsMoyenne" text="0 DT" styleClass="stat-value"/>
+                                            </VBox>
+                                        </HBox>
+
+                                        <Label text="%form.title" styleClass="section-title"/>
+
+                                        <GridPane hgap="12" vgap="10">
+                                            <columnConstraints>
+                                                <ColumnConstraints percentWidth="35"/>
+                                                <ColumnConstraints percentWidth="65"/>
+                                            </columnConstraints>
+
+                                            <Label text="%field.id" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label"/>
+                                            <TextField fx:id="tfId" editable="false" promptText="%placeholder.id"
+                                                       GridPane.rowIndex="0" GridPane.columnIndex="1" styleClass="premium-field"/>
+
+                                            <Label text="%field.name" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label"/>
+                                            <TextField fx:id="tfNom" promptText="%placeholder.name"
+                                                       GridPane.rowIndex="1" GridPane.columnIndex="1" styleClass="premium-field"/>
+
+                                            <Label text="%field.type" GridPane.rowIndex="2" GridPane.columnIndex="0" styleClass="form-label"/>
+                                            <ComboBox fx:id="cbType"
+                                                      GridPane.rowIndex="2" GridPane.columnIndex="1" styleClass="premium-combo"/>
+
+                                            <Label text="%field.address" GridPane.rowIndex="3" GridPane.columnIndex="0" styleClass="form-label"/>
+                                            <TextField fx:id="tfAdresse" promptText="%placeholder.address"
+                                                       GridPane.rowIndex="3" GridPane.columnIndex="1" styleClass="premium-field"/>
+
+                                            <Label text="%field.priceNight" GridPane.rowIndex="4" GridPane.columnIndex="0" styleClass="form-label"/>
+                                            <TextField fx:id="tfPrix" promptText="%placeholder.price"
+                                                       GridPane.rowIndex="4" GridPane.columnIndex="1" styleClass="premium-field"/>
+
+                                            <Label text="%field.capacity" GridPane.rowIndex="5" GridPane.columnIndex="0" styleClass="form-label"/>
+                                            <Spinner fx:id="spCapacite"
+                                                     GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+
+                                            <Label text="%field.available" GridPane.rowIndex="6" GridPane.columnIndex="0" styleClass="form-label"/>
+                                            <CheckBox fx:id="chkDisponible" text="%yes" selected="true"
+                                                      GridPane.rowIndex="6" GridPane.columnIndex="1" styleClass="premium-check"/>
+
+                                            <Label text="%field.description" GridPane.rowIndex="7" GridPane.columnIndex="0" styleClass="form-label"/>
+                                            <TextArea fx:id="taDescription" prefRowCount="3"
+                                                      promptText="%placeholder.description"
+                                                      GridPane.rowIndex="7" GridPane.columnIndex="1" styleClass="premium-area"/>
+
+                                            <Label text="%field.services" GridPane.rowIndex="8" GridPane.columnIndex="0" styleClass="form-label"/>
+                                            <TextArea fx:id="taServices" prefRowCount="3"
+                                                      promptText="%placeholder.services"
+                                                      GridPane.rowIndex="8" GridPane.columnIndex="1" styleClass="premium-area"/>
+
+                                            <Label text="%field.image" GridPane.rowIndex="9" GridPane.columnIndex="0" styleClass="form-label"/>
+                                            <HBox spacing="8" GridPane.rowIndex="9" GridPane.columnIndex="1">
+                                                <TextField fx:id="tfImagePath" promptText="%placeholder.imagePath"
+                                                           HBox.hgrow="ALWAYS" styleClass="premium-field"/>
+                                                <Button text="%button.choose" onAction="#choisirImage" styleClass="ghost-btn"/>
+                                            </HBox>
+                                        </GridPane>
+
+                                        <ImageView fx:id="imagePreview" fitWidth="320" fitHeight="180" preserveRatio="false"/>
+
+                                        <HBox spacing="10" alignment="CENTER_LEFT">
+                                            <Button text="%button.add" onAction="#ajouterHebergement" styleClass="primary-btn"/>
+                                            <Button text="%button.edit" onAction="#modifierHebergement" styleClass="secondary-btn"/>
+                                            <Button text="%button.delete" onAction="#supprimerHebergement" styleClass="danger-btn"/>
+                                            <Button text="%button.clear" onAction="#viderFormulaire" styleClass="ghost-btn"/>
+                                        </HBox>
+
+                                        <Label fx:id="lblStatus" text="%status.ready" styleClass="status-success" wrapText="true"/>
+                                    </VBox>
+
+                                    <VBox spacing="14" styleClass="panel-card">
+                                        <padding>
+                                            <Insets top="18" right="18" bottom="18" left="18"/>
+                                        </padding>
+
+                                        <Label text="%table.catalog" styleClass="section-title"/>
+
+                                        <ScrollPane fitToWidth="true" fitToHeight="true" pannable="true" styleClass="transparent-scroll">
+                                            <content>
+                                                <FlowPane fx:id="flowCards" hgap="14" vgap="14" prefWrapLength="600"/>
+                                            </content>
+                                        </ScrollPane>
+                                    </VBox>
+
+                                    <VBox spacing="12" styleClass="panel-card">
+                                        <padding>
+                                            <Insets top="18" right="18" bottom="18" left="18"/>
+                                        </padding>
+
+                                        <Label text="%table.list" styleClass="section-title"/>
+
+                                        <TableView fx:id="tableHebergements" prefHeight="900">
+                                            <columns>
+                                                <TableColumn fx:id="colId" prefWidth="60" text="%table.id"/>
+                                                <TableColumn fx:id="colNom" prefWidth="170" text="%table.name"/>
+                                                <TableColumn fx:id="colType" prefWidth="120" text="%table.type"/>
+                                                <TableColumn fx:id="colPrix" prefWidth="110" text="%table.price"/>
+                                                <TableColumn fx:id="colCapacite" prefWidth="100" text="%field.capacity"/>
+                                                <TableColumn fx:id="colDisponibilite" prefWidth="120" text="%table.availability"/>
+                                            </columns>
+                                        </TableView>
+                                    </VBox>
+
+                                </items>
+                            </SplitPane>
+                        </content>
+                    </ScrollPane>
+                </Tab>
+
+                <Tab text="%tab.reservations">
+                    <ScrollPane fitToWidth="true"
+                                fitToHeight="false"
+                                pannable="true"
+                                vbarPolicy="AS_NEEDED"
+                                hbarPolicy="NEVER"
+                                styleClass="page-scroll">
+                        <content>
+                            <HBox spacing="18">
+                                <padding>
+                                    <Insets top="18" right="18" bottom="18" left="18"/>
+                                </padding>
+
+                                <VBox spacing="14" styleClass="panel-card" prefWidth="420">
+                                    <Label text="%reservation.create" styleClass="section-title"/>
+
+                                    <Label text="%reservation.hebergement" styleClass="form-label"/>
+                                    <ComboBox fx:id="cbReservationHebergement" styleClass="premium-combo"/>
+
+                                    <Label text="%reservation.startDate" styleClass="form-label"/>
+                                    <DatePicker fx:id="dpDateDebut"/>
+
+                                    <Label text="%reservation.endDate" styleClass="form-label"/>
+                                    <DatePicker fx:id="dpDateFin"/>
+
+                                    <Label text="%reservation.people" styleClass="form-label"/>
+                                    <Spinner fx:id="spNbPersonnes"/>
+
+                                    <Label text="%reservation.status" styleClass="form-label"/>
+                                    <ComboBox fx:id="cbReservationStatut" styleClass="premium-combo"/>
+
+                                    <HBox spacing="8" alignment="CENTER_LEFT">
+                                        <Label text="%reservation.estimatedPrice" styleClass="form-label"/>
+                                        <Label fx:id="lblPrixEstime" text="--" styleClass="budget-label"/>
+                                    </HBox>
+
+                                    <HBox spacing="10" alignment="CENTER_LEFT">
+                                        <Button text="%button.add" onAction="#ajouterReservation" styleClass="primary-btn"/>
+                                        <Button text="%button.edit" onAction="#modifierReservation" styleClass="secondary-btn"/>
+                                        <Button text="%button.delete" onAction="#supprimerReservation" styleClass="danger-btn"/>
+                                        <Button text="%button.clear" onAction="#viderFormulaireReservation" styleClass="ghost-btn"/>
+                                    </HBox>
+                                </VBox>
+
+                                <VBox spacing="14" styleClass="panel-card" HBox.hgrow="ALWAYS">
+                                    <Label text="%reservation.list" styleClass="section-title"/>
+
+                                    <TableView fx:id="tableReservations" prefHeight="900">
+                                        <columns>
+                                            <TableColumn fx:id="colResId" prefWidth="80" text="%table.id"/>
+                                            <TableColumn fx:id="colResHeb" prefWidth="130" text="%reservation.hebergementId"/>
+                                            <TableColumn fx:id="colResPeriode" prefWidth="240" text="%reservation.period"/>
+                                            <TableColumn fx:id="colResPrix" prefWidth="120" text="%reservation.totalPrice"/>
+                                            <TableColumn fx:id="colResStatut" prefWidth="140" text="%reservation.status"/>
+                                        </columns>
+                                    </TableView>
+                                </VBox>
+                            </HBox>
+                        </content>
+                    </ScrollPane>
+                </Tab>
+
+            </tabs>
+        </TabPane>
+    </center>
+</BorderPane>
