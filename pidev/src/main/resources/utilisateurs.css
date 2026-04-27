@@ -1,0 +1,167 @@
+/* --- BASE & POLICE --- */
+.root {
+    -fx-font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+/* --- TEXTES (Labels) --- */
+/* Par défaut, tous les labels sont sombres pour être vus sur le blanc */
+.label {
+    -fx-text-fill: #1e293b;
+}
+
+/* Exception : Le titre et les labels dans la zone bleue DOIVENT être blancs */
+#brandTitle, .sidebar .label {
+    -fx-text-fill: white !important;
+}
+
+#brandTitle {
+    -fx-font-size: 34px;
+    -fx-font-weight: bold;
+}
+
+.sidebar {
+    -fx-background-color: #032158;
+    -fx-min-width: 220px; /* Force la largeur pour que la pagination ne l'écrase pas */
+    -fx-pref-width: 220px;
+}
+
+.nav-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #CBD5E1;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 15 25;
+    -fx-font-size: 15px;
+    -fx-cursor: hand;
+    -fx-background-radius: 0;
+    -fx-pref-width: 220px; /* Aligné sur la sidebar */
+}
+
+.nav-button:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.1);
+    -fx-text-fill: white;
+}
+
+.nav-button-active {
+    -fx-background-color: #1E40AF;
+    -fx-text-fill: white !important;
+    -fx-border-color: transparent transparent transparent #FF6600;
+    -fx-border-width: 0 0 0 6;
+}
+
+/* --- BOUTONS D'ACTION (Ajouter, Modifier, etc.) --- */
+.button {
+    -fx-cursor: hand;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-padding: 10 20;
+    -fx-font-size: 14px;
+    -fx-text-overrun: clip;
+    -fx-transition: all 0.1s ease-in-out;
+}
+.button:pressed {
+    -fx-scale-x: 0.92;
+    -fx-scale-y: 0.92;
+    -fx-opacity: 0.7;
+}
+
+#btnSupprimer {
+    -fx-background-color: #E63946;
+    -fx-text-fill: white;
+    /* On force une largeur suffisante pour "Supprimer" en entier */
+    -fx-min-width: 120px;
+    /* Empêche l'apparition des "..." */
+    -fx-text-overrun: clip;
+    /* Force le bouton à s'élargir si nécessaire */
+    -fx-pref-width: -1;
+}
+
+/* Ajustement pour les autres boutons pour garder l'harmonie */
+#btnModifier {
+    -fx-min-width: 120px;
+    -fx-background-color: #1D3557;
+    -fx-text-fill: white;
+}
+
+#btnAjouter {
+    -fx-min-width: 190px;
+    -fx-background-color: #FF6600;
+    -fx-text-fill: white;
+}
+#btnExport { -fx-background-color: #10B981; -fx-text-fill: white; -fx-min-width: 150px; }
+#btnRafraichir { -fx-background-color: #64748B; -fx-text-fill: white; }
+
+/* Animation Hover */
+.button:hover {
+    -fx-opacity: 0.9;
+    -fx-scale-x: 1.05;
+    -fx-scale-y: 1.05;
+}
+
+/* --- TABLEAU (TableView) --- */
+.table-view {
+    -fx-background-color: white;
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-border-color: #E2E8F0;
+}
+
+.table-row-cell {
+    -fx-background-color: white;
+    -fx-cell-size: 50;
+    -fx-border-color: transparent transparent #F1F5F9 transparent;
+}
+
+.table-row-cell:hover { -fx-background-color: #F8FAFC; }
+.table-row-cell:selected { -fx-background-color: #DBEAFE; }
+.table-row-cell:selected .table-cell { -fx-text-fill: #032158; -fx-font-weight: bold; }
+
+#countLabel, #syncLabel {
+    -fx-font-weight: bold;
+    -fx-text-fill: #1e293b;
+    -fx-font-size: 13px;
+}
+
+/* --- PAGINATION STYLE --- */
+.pagination-container {
+    -fx-alignment: CENTER;
+    -fx-spacing: 10;
+    -fx-padding: 10;
+}
+
+.page-button {
+    -fx-background-color: white;
+    -fx-border-color: #CBD5E1;
+    -fx-border-radius: 5;
+    -fx-text-fill: #1e293b;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+    -fx-min-width: 35;
+}
+
+.page-button:hover {
+    -fx-background-color: #F1F5F9;
+}
+
+.page-button-active {
+    -fx-background-color: #1E40AF;
+    -fx-text-fill: white;
+    -fx-border-color: #1E40AF;
+}
+/* Styliser les boutons flèches et numéros de la pagination */
+.pagination .button {
+    -fx-background-color: white;
+    -fx-border-color: #E2E8F0;
+    -fx-background-radius: 5;
+    -fx-border-radius: 5;
+    -fx-padding: 5 10;
+}
+
+.pagination .button:hover {
+    -fx-background-color: #F1F5F9;
+}
+
+/* Le numéro de page sélectionné (le carré bleu "1") */
+.pagination .bullet-button:selected {
+    -fx-background-color: #1E40AF;
+    -fx-text-fill: white;
+}
