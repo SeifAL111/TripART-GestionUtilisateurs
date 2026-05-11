@@ -3,43 +3,122 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.*?>
+<?import javafx.scene.shape.Circle?>
 
-<AnchorPane prefHeight="450.0" prefWidth="400.0" style="-fx-background-color: white;" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controllers.ModifierUtilisateurController">
-    <children>
-        <VBox layoutX="50.0" layoutY="20.0" spacing="15.0" AnchorPane.leftAnchor="50.0" AnchorPane.rightAnchor="50.0">
+<ScrollPane fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED" style="-fx-background-color: transparent; -fx-background: white; -fx-background-radius: 25;" stylesheets="@utilisateurs.css" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controllers.ModifierUtilisateurController">
+    <content>
+        <VBox prefWidth="535.0" spacing="15.0" style="-fx-padding: 20 40; -fx-background-color: white; -fx-background-radius: 25;">
             <children>
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Modifier l'utilisateur" wrappingWidth="300.0">
-                    <font>
-                        <Font name="System Bold" size="20.0" />
-                    </font>
-                </Text>
-
-                <Label text="Nom" />
-                <TextField fx:id="nomField" promptText="Entrez le nom" />
-
-                <Label text="Prénom" />
-                <TextField fx:id="prenomField" promptText="Entrez le prénom" />
-
-                <Label text="Email" />
-                <TextField fx:id="emailField" promptText="exemple@mail.com" />
-
-                <Label text="Rôle" />
-                <ComboBox fx:id="roleCombo" prefWidth="300.0" />
-
-                <Label text="Langue" />
-                <ComboBox fx:id="langueCombo" prefWidth="300.0" />
-
-                <HBox alignment="CENTER" spacing="20.0" style="-fx-padding: 10 0 0 0;">
+                <VBox spacing="5.0">
                     <children>
-                        <Button mnemonicParsing="false" onAction="#handleAnnuler" prefHeight="35.0" prefWidth="100.0" text="Annuler" />
-                        <Button mnemonicParsing="false" onAction="#handleEnregistrer" prefHeight="35.0" prefWidth="120.0" style="-fx-background-color: #FF6B00;" text="Enregistrer" textFill="WHITE">
+                        <Label text="Modifier le profil" textFill="#032158">
                             <font>
-                                <Font name="System Bold" size="12.0" />
+                                <Font name="System Bold" size="22.0" />
                             </font>
-                        </Button>
+                        </Label>
+                        <Label text="Veuillez mettre à jour les informations du voyageur TripArt." textFill="#94a3b8">
+                            <font>
+                                <Font size="12.0" />
+                            </font>
+                        </Label>
+                    </children>
+                </VBox>
+
+                <Separator style="-fx-opacity: 0.2;" />
+
+                <HBox alignment="CENTER_LEFT" spacing="20.0" style="-fx-background-color: #f8fafc; -fx-padding: 10; -fx-background-radius: 15; -fx-border-color: #e2e8f0; -fx-border-radius: 15;">
+                    <children>
+                        <StackPane>
+                            <children>
+                                <Circle fx:id="cercleApercu" fill="#3498db" radius="35.0" stroke="#ffffff" strokeType="INSIDE" strokeWidth="3.0" />
+                            </children>
+                        </StackPane>
+                        <VBox spacing="5.0">
+                            <children>
+                                <Label style="-fx-font-weight: bold; -fx-font-size: 13px;" text="Photo de profil" textFill="#1e293b" />
+                                <Button onAction="#handleChoisirPhoto" styleClass="btn-secondary" style="-fx-font-size: 11px; -fx-padding: 5 10;" text="📷 Changer la photo" />
+                                <Label style="-fx-font-size: 10px;" text="Laissez tel quel pour garder l'ancienne photo" textFill="#64748b" />
+                            </children>
+                        </VBox>
+                    </children>
+                </HBox>
+
+                <GridPane hgap="25.0" vgap="12.0">
+                    <columnConstraints>
+                        <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" />
+                        <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" />
+                    </columnConstraints>
+                    <children>
+                        <VBox spacing="5.0" GridPane.rowIndex="0" GridPane.columnIndex="0">
+                            <children>
+                                <Label style="-fx-font-weight: bold;" text="Nom" textFill="#1e293b" />
+                                <TextField fx:id="nomField" prefHeight="38.0" styleClass="input-field" />
+                            </children>
+                        </VBox>
+                        <VBox spacing="5.0" GridPane.rowIndex="0" GridPane.columnIndex="1">
+                            <children>
+                                <Label style="-fx-font-weight: bold;" text="Prénom" textFill="#1e293b" />
+                                <TextField fx:id="prenomField" prefHeight="38.0" styleClass="input-field" />
+                            </children>
+                        </VBox>
+
+                        <VBox spacing="5.0" GridPane.rowIndex="1" GridPane.columnIndex="0">
+                            <children>
+                                <Label style="-fx-font-weight: bold;" text="Email" textFill="#1e293b" />
+                                <TextField fx:id="emailField" prefHeight="38.0" styleClass="input-field" />
+                            </children>
+                        </VBox>
+                        <VBox spacing="5.0" GridPane.rowIndex="1" GridPane.columnIndex="1">
+                            <children>
+                                <Label style="-fx-font-weight: bold;" text="Numéro de téléphone" textFill="#1e293b" />
+                                <TextField fx:id="telephoneField" prefHeight="38.0" promptText="+216XXXXXXXX" styleClass="input-field" />
+                            </children>
+                        </VBox>
+
+                        <VBox spacing="5.0" GridPane.rowIndex="2" GridPane.columnIndex="0">
+                            <children>
+                                <Label style="-fx-font-weight: bold;" text="Nouveau mot de passe" textFill="#1e293b" />
+                                <PasswordField fx:id="mdpField" prefHeight="38.0" promptText="Laisser vide si inchangé" styleClass="input-field" />
+                                <ProgressBar fx:id="passwordStrengthBar" maxWidth="Infinity" prefHeight="8.0" progress="0.0" style="-fx-padding: 5 0 0 0;" />
+                                <Label fx:id="strengthLabel" style="-fx-font-size: 10px;" text="Force : Vide" textFill="#7f8c9a" />
+                            </children>
+                        </VBox>
+                        <VBox spacing="5.0" GridPane.rowIndex="2" GridPane.columnIndex="1">
+                            <children>
+                                <Label style="-fx-font-weight: bold;" text="Confirmer le mot de passe" textFill="#1e293b" />
+                                <PasswordField fx:id="confirmMdpField" prefHeight="38.0" styleClass="input-field" />
+                                <Region prefHeight="24.0" /> </children>
+                        </VBox>
+
+                        <VBox spacing="5.0" GridPane.rowIndex="3" GridPane.columnIndex="0">
+                            <children>
+                                <Label style="-fx-font-weight: bold;" text="Rôle" textFill="#1e293b" />
+                                <ComboBox fx:id="roleCombo" maxWidth="Infinity" prefHeight="38.0" styleClass="input-field" />
+                            </children>
+                        </VBox>
+                        <VBox spacing="5.0" GridPane.rowIndex="3" GridPane.columnIndex="1">
+                            <children>
+                                <Label style="-fx-font-weight: bold;" text="Langue" textFill="#1e293b" />
+                                <ComboBox fx:id="langueCombo" maxWidth="Infinity" prefHeight="38.0" styleClass="input-field" />
+                            </children>
+                        </VBox>
+                    </children>
+                </GridPane>
+
+                <VBox spacing="5.0">
+                    <children>
+                        <Label style="-fx-font-weight: bold;" text="Statut du compte" textFill="#1e293b" />
+                        <ComboBox fx:id="statutCombo" maxWidth="Infinity" prefHeight="38.0" styleClass="input-field" />
+                    </children>
+                </VBox>
+
+                <HBox alignment="CENTER" spacing="20.0" style="-fx-padding: 10 0 10 0;">
+                    <children>
+                        <Button onAction="#handleAnnuler" prefHeight="42.0" prefWidth="140.0" styleClass="btn-secondary" text="Annuler" />
+                        <Button onAction="#handleEnregistrer" prefHeight="42.0" prefWidth="210.0" styleClass="btn-primary" text="Enregistrer les modifications" />
                     </children>
                 </HBox>
             </children>
         </VBox>
-    </children>
-</AnchorPane>
+    </content>
+</ScrollPane>

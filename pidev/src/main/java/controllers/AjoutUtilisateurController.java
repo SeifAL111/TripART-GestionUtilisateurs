@@ -1,103 +1,228 @@
 package controllers;
 
 import entities.Utilisateur;
+import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
+import javafx.scene.image.Image;
+import javafx.scene.layout.Region;
+import javafx.scene.paint.ImagePattern;
+import javafx.scene.shape.Circle;
+import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import services.ServiceUtilisateur;
-import javafx.scene.control.Alert;
-import javafx.collections.FXCollections;
-import javafx.scene.control.ComboBox;
+import utils.ValidationUtils;
+import utils.PasswordUtils;
+import utils.SmsService;
+
+import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 
 public class AjoutUtilisateurController {
 
     @FXML private TextField nomField;
     @FXML private TextField prenomField;
     @FXML private TextField emailField;
+    @FXML private TextField telephoneField;
+    @FXML private PasswordField mdpField,confirmMdpField;
     @FXML private ComboBox<String> roleCombo;
     @FXML private ComboBox<String> langueCombo;
+    @FXML private ComboBox<String> statutCombo;
+
+    @FXML private ProgressBar passwordStrengthBar;
+    @FXML private Label strengthLabel;
+
+    @FXML private Circle cercleApercu;
+    private File imageSelectionnee;
+    private String nomFichierFinal = "";
 
     private ServiceUtilisateur su = new ServiceUtilisateur();
-
     private boolean success = false;
 
     @FXML
     public void initialize() {
         roleCombo.setItems(FXCollections.observableArrayList("Admin", "User"));
         langueCombo.setItems(FXCollections.observableArrayList("Français", "Anglais", "Arabe"));
+        statutCombo.setItems(FXCollections.observableArrayList("Actif", "Inactif"));
 
         roleCombo.getSelectionModel().select("User");
         langueCombo.getSelectionModel().select("Français");
+        statutCombo.getSelectionModel().select("Actif");
+
+        if (cercleApercu != null) {
+            cercleApercu.setFill(javafx.scene.paint.Color.web("#3498db"));
+        }
+
+        // Écouteur maintenu pour la barre de progression
+        mdpField.textProperty().addListener((observable, oldValue, newValue) -> {
+            PasswordUtils.updateStrengthIndicator(newValue, passwordStrengthBar, strengthLabel);
+        });
     }
 
-    public boolean isSuccess() {
-        return success;
-    }
+    @FXML
+    void handleChoisirPhoto() {
+        FileChooser fc = new FileChooser();
+        fc.setTitle("TripArt - Choisir une photo de profil");
+        fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("Images", "*.png", "*.jpg", "*.jpeg"));
 
-    private boolean isInputValid() {
-        StringBuilder errorMessage = new StringBuilder();
+        File selectedFile = fc.showOpenDialog(nomField.getScene().getWindow());
 
-        if (nomField.getText() == null || nomField.getText().trim().isEmpty()) {
-            errorMessage.append("Nom invalide !\n");
-        }
-        if (prenomField.getText() == null || prenomField.getText().trim().isEmpty()) {
-            errorMessage.append("Prénom invalide !\n");
-        }
+        if (selectedFile != null) {
+            imageSelectionnee = selectedFile;
+            nomFichierFinal = System.currentTimeMillis() + "_" + selectedFile.getName();
 
-        String emailRegEx = "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[a-z]{2,}$";
-        if (emailField.getText() == null || !emailField.getText().matches(emailRegEx)) {
-            errorMessage.append("Email invalide (ex: exemple@mail.com) !\n");
-        }
-
-        if (roleCombo.getValue() == null) {
-            errorMessage.append("Veuillez choisir un rôle !\n");
-        }
-
-        if (langueCombo.getValue() == null) {
-            errorMessage.append("Veuillez choisir une langue !\n");
-        }
-
-        if (errorMessage.length() == 0) {
-            return true;
-        } else {
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Erreur de saisie");
-            alert.setHeaderText("Champs incorrects ou manquants");
-            alert.setContentText(errorMessage.toString());
-            alert.showAndWait();
-            return false;
+            Image img = new Image(selectedFile.toURI().toString());
+            if (cercleApercu != null) {
+                cercleApercu.setFill(new ImagePattern(img));
+            }
         }
     }
 
     @FXML
     void handleEnregistrer() {
         if (isInputValid()) {
+            String telSaisi = telephoneField.getText().trim();
+            // Vérification de l'email unique
+            if (su.emailExiste(emailField.getText().trim())) {
+                afficherAlerte("Erreur", "Cet email est déjà utilisé par un autre voyageur.");
+                return;
+            }
+            if (su.telephoneExiste(telSaisi)) {
+                afficherAlerte("Erreur", "Ce numéro de téléphone est déjà lié à un autre compte.");
+                return;
+            }
+
+            // Vérification de la force du mot de passe
+            if (!ValidationUtils.estMotDePasseFort(mdpField.getText())) {
+                afficherAlerte("Sécurité du mot de passe",
+                        "Le mot de passe est trop faible. Il doit contenir au moins 8 caractères, " +
+                                "une majuscule, un chiffre et un caractère spécial.");
+                return;
+            }
+
+            // Gestion des uploads
+            if (imageSelectionnee != null) {
+                try {
+                    File dossierUploads = new File("uploads");
+                    if (!dossierUploads.exists()) dossierUploads.mkdirs();
+
+                    File destination = new File("uploads/" + nomFichierFinal);
+                    Files.copy(imageSelectionnee.toPath(), destination.toPath(), StandardCopyOption.REPLACE_EXISTING);
+                } catch (Exception e) {
+                    System.err.println("Erreur transfert image : " + e.getMessage());
+                }
+            }
+
+            String mdpHache = PasswordUtils.hashPassword(mdpField.getText());
+
+            // Création de l'utilisateur
             Utilisateur u = new Utilisateur(
-                    nomField.getText(),
-                    prenomField.getText(),
-                    emailField.getText(),
-                    "123456",
+                    capitalize(nomField.getText().trim()),
+                    capitalize(prenomField.getText().trim()),
+                    emailField.getText().trim(),
+                    mdpHache,
                     roleCombo.getValue(),
-                    langueCombo.getValue()
+                    langueCombo.getValue(),
+                    statutCombo.getValue(),
+                    nomFichierFinal,
+                    telephoneField.getText().trim()
             );
 
-            su.ajouter(u);
+            try {
+                su.ajouter(u);
+                this.success = true;
 
-            // ON VALIDE LE SUCCÈS ICI
-            this.success = true;
+                // Envoi SMS maintenu
+                SmsService.envoyerSMS(u.getTelephone(), "Bienvenue sur TripArt " + u.getPrenom() + " ! Votre compte a été créé avec succès.");
 
-            System.out.println("Utilisateur ajouté avec succès : " + u.getNom());
-            fermerFenetre();
+                afficherSucces("L'utilisateur " + u.getPrenom() + " a été ajouté avec succès !");
+                fermerFenetre();
+            } catch (Exception e) {
+                afficherAlerte("Erreur", "Échec de l'ajout en base de données.");
+                e.printStackTrace();
+            }
         }
     }
 
-    @FXML
-    void handleAnnuler() {
-        fermerFenetre();
+    // Contrôles de saisie avec EMAIL STRICT (Format exemple@mail.com)
+    private boolean isInputValid() {
+        StringBuilder errorMessage = new StringBuilder();
+
+        if (nomField.getText() == null || nomField.getText().trim().length() < 3)
+            errorMessage.append("• Le nom est trop court (min 3 car.)\n");
+
+        if (prenomField.getText() == null || prenomField.getText().trim().length() < 3)
+            errorMessage.append("• Le prénom est trop court (min 3 car.)\n");
+
+        // VALIDATION EMAIL STRICT (Force l'extension à 3 lettres minimum pour éviter .cm au lieu de .com)
+        String emailRegex = "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[a-z]{3,}$";
+        if (emailField.getText() == null || !emailField.getText().matches(emailRegex)) {
+            errorMessage.append("• Format d'email invalide (ex: exemple@mail.com)\n");
+        }
+
+        if (telephoneField.getText() == null || !telephoneField.getText().matches("^\\+?[0-9]{8,15}$"))
+            errorMessage.append("• Le numéro de téléphone est invalide (ex: +216XXXXXXXX)\n");
+
+        if (!ValidationUtils.estMotDePasseFort(mdpField.getText())) {
+            errorMessage.append("• Mot de passe trop faible (Majuscule, chiffre, symbole requis)\n");
+        } else if (!mdpField.getText().equals(confirmMdpField.getText())) {
+            errorMessage.append("• Les mots de passe ne correspondent pas\n");
+        }
+
+        if (statutCombo.getValue() == null)
+            errorMessage.append("• Veuillez sélectionner un statut (Actif/Inactif)\n");
+
+        if (errorMessage.length() == 0) {
+            return true;
+        } else {
+            afficherAlerte("Erreur de saisie", errorMessage.toString());
+            return false;
+        }
     }
+
+    // Système d'alertes avec restauration du design CSS TripArt
+    private void appliquerStyleAlerte(Alert alert) {
+        DialogPane dialogPane = alert.getDialogPane();
+        try {
+            String css = getClass().getResource("/utilisateurs.css").toExternalForm();
+            dialogPane.getStylesheets().add(css);
+        } catch (Exception e) {
+            System.err.println("CSS non trouvé");
+        }
+        dialogPane.getStyleClass().add("dialog-pane");
+        dialogPane.setMinHeight(Region.USE_PREF_SIZE);
+    }
+
+    private void afficherAlerte(String titre, String message) {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle(titre);
+        alert.setHeaderText(titre.equalsIgnoreCase("Erreur de saisie") ? "Veuillez corriger :" : null);
+        alert.setContentText(message);
+        appliquerStyleAlerte(alert);
+        alert.showAndWait();
+    }
+
+    private void afficherSucces(String message) {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle("Succès");
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        appliquerStyleAlerte(alert);
+        alert.showAndWait();
+    }
+
+    private String capitalize(String str) {
+        if (str == null || str.isEmpty()) return str;
+        return str.substring(0, 1).toUpperCase() + str.substring(1).toLowerCase();
+    }
+
+    @FXML void handleAnnuler() { fermerFenetre(); }
 
     private void fermerFenetre() {
         Stage stage = (Stage) nomField.getScene().getWindow();
         stage.close();
     }
+
+    public boolean isSuccess() { return success; }
 }

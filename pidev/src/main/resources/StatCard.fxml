@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.*?>
+
+<VBox fx:id="cardRoot" minWidth="220" prefWidth="250" maxWidth="Infinity"
+      style="-fx-background-color: white; -fx-padding: 20; -fx-background-radius: 18; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.05), 10, 0, 0, 4);"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="controllers.StatCardController">
+    <children>
+        <HBox alignment="CENTER_LEFT" spacing="15">
+            <children>
+                <!-- Conteneur d'icône avec alignement strict -->
+                <StackPane fx:id="iconContainer" minHeight="54" minWidth="54" prefHeight="54" prefWidth="54"
+                           style="-fx-background-radius: 14; -fx-alignment: CENTER;">
+                    <children>
+                        <Label fx:id="lblIcon" style="-fx-font-size: 24;" text="●" />
+                    </children>
+                </StackPane>
+
+                <VBox spacing="2" HBox.hgrow="ALWAYS" alignment="CENTER_LEFT">
+                    <children>
+                        <Label fx:id="lblTitle" style="-fx-font-size: 13; -fx-text-fill: #64748b; -fx-font-weight: 600;" text="TITRE" />
+                        <Label fx:id="lblValue" style="-fx-font-size: 28; -fx-font-weight: 800; -fx-text-fill: #1e293b;" text="0" />
+                        <Label fx:id="lblTrend" style="-fx-font-size: 11; -fx-font-weight: bold;" text="+0% vs mois dernier" />
+                    </children>
+                </VBox>
+            </children>
+        </HBox>
+    </children>
+</VBox>

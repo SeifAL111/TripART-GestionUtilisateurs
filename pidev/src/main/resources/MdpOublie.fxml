@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Hyperlink?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Line?>
+<?import javafx.scene.text.Font?>
+<?import javafx.scene.text.Text?>
+
+<AnchorPane prefHeight="650.0" prefWidth="1000.0" stylesheets="@utilisateurs.css" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controllers.MdpOublieController">
+    <children>
+        <HBox AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+            <children>
+                <!-- PARTIE GAUCHE : Branding (Identique au Login et Inscription) -->
+                <VBox alignment="CENTER" minWidth="350.0" prefWidth="350.0" spacing="20.0" style="-fx-background-color: #032158;">
+                    <children>
+                        <Label id="brandTitle" text="TripArt" textFill="WHITE">
+                            <font>
+                                <Font name="System Bold" size="40.0" />
+                            </font>
+                        </Label>
+                        <Line endX="100.0" stroke="#FF6600" strokeWidth="3.0" />
+                        <Label id="brandSlogan" text="Votre assistant de voyage&#10;intelligent" textAlignment="CENTER" textFill="WHITE" wrapText="true">
+                            <font>
+                                <Font size="14.0" />
+                            </font>
+                        </Label>
+                    </children>
+                </VBox>
+
+                <!-- PARTIE DROITE : Formulaire de récupération -->
+                <VBox alignment="CENTER" spacing="20.0" style="-fx-background-color: #f4f7f6;" HBox.hgrow="ALWAYS">
+                    <children>
+                        <!-- En-tête -->
+                        <VBox alignment="CENTER" spacing="5.0">
+                            <children>
+                                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Mot de passe oublié">
+                                    <font>
+                                        <Font name="System Bold" size="32.0" />
+                                    </font>
+                                </Text>
+                                <Text fill="#64748B" strokeType="OUTSIDE" strokeWidth="0.0" text="Entrez votre adresse email pour réinitialiser votre mot de passe" />
+                            </children>
+                            <VBox.margin>
+                                <Insets bottom="10.0" />
+                            </VBox.margin>
+                        </VBox>
+
+                        <!-- Conteneur Blanc -->
+                        <VBox maxWidth="500.0" spacing="30.0" style="-fx-background-color: white; -fx-background-radius: 15; -fx-padding: 40; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 5);">
+                            <children>
+                                <!-- Section Icône et Message de guidage -->
+                                <VBox alignment="CENTER" spacing="15.0">
+                                    <children>
+                                        <Label alignment="CENTER" prefHeight="80.0" prefWidth="80.0" style="-fx-background-color: #E0F2FE; -fx-background-radius: 50; -fx-text-fill: #0369A1;" text="🔒">
+                                            <font>
+                                                <Font size="30.0" />
+                                            </font>
+                                        </Label>
+                                        <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Réinitialiser votre mot de passe" style="-fx-font-weight: bold;">
+                                            <font>
+                                                <Font size="18.0" />
+                                            </font>
+                                        </Text>
+                                        <Label text="Nous vous enverrons un code de vérification sur votre adresse email."
+                                               textAlignment="CENTER"
+                                               wrapText="true"
+                                               textFill="#94A3B8" />
+                                    </children>
+                                </VBox>
+
+                                <!-- Champ de saisie -->
+                                <VBox spacing="8.0">
+                                    <children>
+                                        <Label style="-fx-font-weight: bold; -fx-text-fill: #475569;" text="Email" />
+                                        <TextField fx:id="emailResetField" prefHeight="45.0" promptText="Entrez votre email" style="-fx-background-radius: 8;" />
+                                    </children>
+                                </VBox>
+
+                                <!-- Bouton d'action -->
+                                <Button fx:id="btnEnvoyerCode" onAction="#handleSendCode" prefHeight="50.0" prefWidth="420.0" styleClass="button-creer" text="Envoyer le code" textFill="WHITE">
+                                    <font>
+                                        <Font name="System Bold" size="14.0" />
+                                    </font>
+                                </Button>
+
+                                <Separator prefWidth="200.0" />
+
+                                <HBox alignment="CENTER">
+                                    <children>
+                                        <Hyperlink onAction="#handleBackToLogin" styleClass="login-link-light-blue" text="⬅ Retour à la connexion" />
+                                    </children>
+                                </HBox>
+                            </children>
+                        </VBox>
+
+                        <!-- Footer -->
+                        <Text fill="#999999" strokeType="OUTSIDE" strokeWidth="0.0" text="© 2026 TripArt - Tous droits réservés" />
+                    </children>
+                </VBox>
+            </children>
+        </HBox>
+    </children>
+</AnchorPane>

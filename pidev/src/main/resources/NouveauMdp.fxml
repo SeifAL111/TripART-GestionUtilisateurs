@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+<?import javafx.geometry.Insets?>
+
+<VBox alignment="CENTER" spacing="20.0" style="-fx-background-color: white; -fx-padding: 40;" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controllers.NouveauMdpController">
+    <children>
+        <Text style="-fx-font-size: 24; -fx-font-weight: bold; -fx-fill: #032158;" text="Nouveau mot de passe" />
+
+        <VBox alignment="CENTER" spacing="15.0" maxWidth="420.0">
+            <children>
+
+                <!-- Bloc Nouveau Mot de Passe -->
+                <VBox spacing="8.0" alignment="CENTER_LEFT" prefWidth="300.0">
+                    <children>
+                        <Label text="Nouveau mot de passe" style="-fx-text-fill: #64748B; -fx-font-weight: bold;" />
+                        <StackPane alignment="CENTER_RIGHT">
+                            <children>
+                                <TextField fx:id="mdpTextField" managed="false" prefHeight="45.0" styleClass="login-input-card" visible="false" />
+                                <PasswordField fx:id="mdpField" prefHeight="45.0" promptText="Entrez le nouveau mot de passe" styleClass="login-input-card" />
+                                <Button fx:id="toggleMdpVisible" focusTraversable="false" onAction="#togglePasswordVisibility" style="-fx-background-color: transparent; -fx-cursor: hand;" text="👁">
+                                    <StackPane.margin>
+                                        <Insets right="10.0" />
+                                    </StackPane.margin>
+                                </Button>
+                            </children>
+                        </StackPane>
+                    </children>
+                </VBox>
+
+                <!-- Bloc Confirmation -->
+                <VBox spacing="8.0" alignment="CENTER_LEFT" prefWidth="300.0">
+                    <children>
+                        <Label text="Confirmer le mot de passe" style="-fx-text-fill: #64748B; -fx-font-weight: bold;" />
+                        <PasswordField fx:id="confirmMdpField" prefHeight="45.0" promptText="Confirmez le mot de passe" styleClass="login-input-card" />
+                    </children>
+                </VBox>
+
+                <Button onAction="#handleResetPassword" prefHeight="50.0" prefWidth="Infinity" style="-fx-background-color: #FF6600; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5; -fx-cursor: hand;" text="Enregistrer" stylesheets="@utilisateurs.css" />
+
+            </children>
+        </VBox>
+    </children>
+</VBox>

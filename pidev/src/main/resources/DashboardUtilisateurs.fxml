@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.chart.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.Circle?>
+
+<ScrollPane fitToWidth="true" style="-fx-background-color: transparent; -fx-border-color: transparent;"
+            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="controllers.DashboardController">
+    <content>
+        <VBox fx:id="mainContainer" spacing="30" style="-fx-padding: 32; -fx-background-color: #f8fafc;">
+            <!-- HEADER -->
+            <HBox alignment="CENTER_LEFT" spacing="20">
+                <VBox HBox.hgrow="ALWAYS">
+                    <Label fx:id="lblMainTitle" text="Tableau de Bord TripArt" style="-fx-font-size: 34px; -fx-font-weight: 900;" />
+                    <Label fx:id="lblSubTitle" text="Analyse en temps réel des utilisateurs" style="-fx-font-size: 16px; -fx-text-fill: #64748b;" />
+                </VBox>
+                <HBox alignment="CENTER" spacing="12">
+                    <Button fx:id="btnTheme" onAction="#handleToggleTheme" text="🌙" style="-fx-background-color: transparent; -fx-font-size: 22px; -fx-cursor: hand;"/>
+                    <DatePicker fx:id="datePickerFilter" prefWidth="160" style="-fx-background-radius: 8;" />
+                    <Button onAction="#handleExportPDF" text="📥 Export PDF"
+                            style="-fx-background-color: #3b82f6; -fx-text-fill: white; -fx-padding: 10 22; -fx-background-radius: 10; -fx-font-weight: bold; -fx-cursor: hand;"/>
+                </HBox>
+            </HBox>
+
+            <!-- KPI CARDS -->
+            <HBox spacing="15" alignment="CENTER">
+                <fx:include source="StatCard.fxml" fx:id="cardTotal"
+                            prefWidth="220" maxWidth="250" prefHeight="100" />
+                <fx:include source="StatCard.fxml" fx:id="cardActifs"
+                            prefWidth="220" maxWidth="250" prefHeight="100" />
+                <fx:include source="StatCard.fxml" fx:id="cardInactifs"
+                            prefWidth="220" maxWidth="250" prefHeight="100" />
+                <fx:include source="StatCard.fxml" fx:id="cardAdmins"
+                            prefWidth="220" maxWidth="250" prefHeight="100" />
+            </HBox>
+
+            <!-- CHARTS SECTION -->
+            <GridPane hgap="25" vgap="25">
+                <columnConstraints>
+                    <ColumnConstraints hgrow="ALWAYS" percentWidth="35" />
+                    <ColumnConstraints hgrow="ALWAYS" percentWidth="35" />
+                    <ColumnConstraints hgrow="ALWAYS" percentWidth="30" />
+                </columnConstraints>
+
+                <VBox fx:id="chartAreaContainer" style="-fx-background-color: white; -fx-padding: 20; -fx-background-radius: 20; -fx-border-color: #e2e8f0;" GridPane.columnIndex="0">
+                    <Label text="Évolution Inscriptions" style="-fx-font-weight: bold; -fx-font-size: 15px;"/>
+                    <AreaChart fx:id="inscriptionAreaChart" legendVisible="false" prefHeight="300"><xAxis><CategoryAxis/></xAxis><yAxis><NumberAxis/></yAxis></AreaChart>
+                </VBox>
+
+                <VBox fx:id="chartBarContainer" style="-fx-background-color: white; -fx-padding: 20; -fx-background-radius: 20; -fx-border-color: #e2e8f0;" GridPane.columnIndex="1">
+                    <Label text="Activité Journalière" style="-fx-font-weight: bold; -fx-font-size: 15px;"/>
+                    <BarChart fx:id="barChartDaily" legendVisible="false" prefHeight="300"><xAxis><CategoryAxis/></xAxis><yAxis><NumberAxis/></yAxis></BarChart>
+                </VBox>
+
+                <VBox fx:id="chartPieContainer" style="-fx-background-color: white; -fx-padding: 20; -fx-background-radius: 20; -fx-border-color: #e2e8f0;" GridPane.columnIndex="2">
+                    <Label text="Répartition Rôles" style="-fx-font-weight: bold; -fx-font-size: 15px;"/>
+                    <StackPane>
+                        <PieChart fx:id="rolePieChart" labelsVisible="false" />
+                        <Circle fx:id="centerCircle" radius="45" fill="white"/>
+                        <VBox alignment="CENTER">
+                            <Label fx:id="lblTotalDonut" style="-fx-font-size: 26; -fx-font-weight: 800;" text="0"/>
+                            <Label fx:id="lblTotalText" text="TOTAL" style="-fx-text-fill: #94a3b8; -fx-font-size: 10; -fx-font-weight: bold;"/>
+                        </VBox>
+                    </StackPane>
+                </VBox>
+            </GridPane>
+
+            <!-- ACTIVITY SECTION -->
+            <VBox fx:id="activityContainer" style="-fx-background-color: white; -fx-padding: 25; -fx-background-radius: 20; -fx-border-color: #e2e8f0;">
+                <Label text="Dernières Activités" style="-fx-font-weight: 800; -fx-font-size: 18px;"/>
+                <VBox fx:id="vboxRecentActivity" spacing="15" style="-fx-padding: 20 0 0 0;"/>
+            </VBox>
+        </VBox>
+    </content>
+</ScrollPane>
